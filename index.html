@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Atlas Musical - Edición Definitiva</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Ajuste crítico para móviles Android */
+        .h-dvh { height: 100vh; height: 100dvh; } 
+        
+        /* Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; border: 2px solid #0f172a; }
+
+        /* Animaciones */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.6s ease-out forwards; }
+        .animate-slideUp { animation: slideUp 0.7s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-[#050505] text-slate-300 h-dvh overflow-hidden selection:bg-amber-500/30">
+    <div id="root" class="h-full"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- ICONS ---
+        const Icons = {
+            Play: ({ size = 24, ...props }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>,
+            Music: ({ size = 24, ...props }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>,
+            User: ({ size = 24, ...props }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>,
+            BookOpen: ({ size = 24, ...props }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>,
+            ArrowLeft: ({ size = 24, ...props }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>,
+            Menu: ({ size = 24, ...props }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>,
+            X: ({ size = 24, ...props }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>,
+            Headphones: ({ size = 24, ...props }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+        };
+
+        // --- DATA CATALOG EXTENDIDA ---
+        const catalogData = {
+          barroco: {
+            title: "Periodo Barroco",
+            years: "1600 - 1750",
+            description: "El Barroco es un periodo de contrastes dramáticos, ornamentación exuberante y una profunda espiritualidad que busca reflejar el orden divino del universo a través de la música. Nacido en Italia como una reacción contra el equilibrio del Renacimiento, el estilo barroco introdujo el concepto de 'Bajo Continuo', una línea de base ininterrumpida que actúa como columna vertebral armónica. Es la era donde la música instrumental se emancipó definitivamente de la vocal, dando nacimiento a formas complejas como la Fuga, el Concierto Grosso y la Suite de Danzas. Los instrumentos de teclado (Clavecín, Órgano y Clavicordio) vivieron su primera edad de oro, siendo esenciales tanto para la música sacra como para la profana. La 'Teoría de los Afectos' dominaba la composición: cada pieza debía despertar una emoción específica (tristeza, alegría, furia) en el oyente de manera científica y precisa. Fue también el tiempo de los grandes absolutismos monárquicos, donde la música servía para glorificar el poder de reyes como Luis XIV, con oberturas pomposas y ritmos marcados.",
+            composers: [
+              {
+                id: "bach",
+                name: "J.S. Bach",
+                life: "1685 - 1750",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Johann_Sebastian_Bach.jpg",
+                style: "Intelectual, polifónico, sagrado.",
+                bio: "Johann Sebastian Bach representa la cumbre intelectual de la música occidental. Aunque en su vida fue conocido principalmente como un virtuoso organista y experto en construcción de órganos, su legado compositivo es la base de toda la armonía moderna. Bach era un hombre profundamente religioso que firmaba sus obras con 'S.D.G.' (Soli Deo Gloria), viendo la música como una ciencia divina. Su dominio del contrapunto (el arte de entrelazar múltiples melodías independientes) no ha sido superado. Para el teclado, Bach estableció el sistema de afinación moderno con 'El Clave Bien Temperado', demostrando que se podía tocar en todas las tonalidades. Su música combina la danza francesa, el concierto italiano y la polifonía alemana en una síntesis perfecta. A pesar de tragedias personales (quedó huérfano joven y perdió a muchos hijos), su música irradia una fe inquebrantable y un orden cósmico.",
+                works: [
+                  "Das Wohltemperierte Klavier, Buch I (El Clave Bien Temperado, Libro 1)",
+                  "Goldberg-Variationen (Variaciones Goldberg)",
+                  "Matthäus-Passion (Pasión según San Mateo)",
+                  "Brandenburgische Konzerte (Conciertos de Brandeburgo)",
+                  "Italienisches Konzert (Concierto Italiano)",
+                  "Chromatische Fantasie und Fuge (Fantasía Cromática y Fuga)",
+                  "Toccata und Fuge d-Moll (Tocata y Fuga en Re menor - Órgano)",
+                  "Cello-Suiten (Suites para Violonchelo)",
+                  "h-Moll-Messe (Misa en Si menor)",
+                  "Die Kunst der Fuge (El Arte de la Fuga)",
+                  "Partita Nr. 1 B-Dur (Partita n.º 1 en Si bemol)",
+                  "Französische Suiten (Suites Francesas)",
+                  "Englische Suiten (Suites Inglesas)",
+                  "Orchestersuite Nr. 3 'Air' (Suite Orquestal n.º 3 'Aire')",
+                  "Konzert für zwei Violinen (Concierto para dos violines)",
+                  "Magnificat",
+                  "Weihnachtsoratorium (Oratorio de Navidad)",
+                  "Inventionen und Sinfonien (Invenciones y Sinfonías)",
+                  "Violinkonzert a-Moll (Concierto para Violín en La menor)",
+                  "Klavierkonzert d-Moll (Concierto para Clavecín en Re menor)"
+                ]
+              },
+              {
+                id: "scarlatti",
+                name: "Domenico Scarlatti",
+                life: "1685 - 1757",
+                country: "Italia/España",
+                image: "https://upload.wikimedia.org/wikipedia/commons/f/f9/Domenico_Scarlatti_Painting.jpg",
+                style: "Rítmico, españolado, teclado puro.",
+                bio: "Hijo del famoso compositor de ópera Alessandro Scarlatti, Domenico encontró su propia voz lejos de Italia. Pasó la mayor parte de su vida al servicio de la corona portuguesa y española, viviendo en Madrid y Sevilla. Este aislamiento del centro de Europa le permitió desarrollar un estilo único para el clavecín, libre de las convenciones académicas. Sus 555 sonatas son milagros de invención rítmica y armónica. Scarlatti absorbió el folclore ibérico, imitando en el teclado los rasgueos de la guitarra, el taconeo del flamenco, las castañuelas y las fanfarrias de procesiones. Introdujo técnicas virtuosas revolucionarias como el cruce de manos audaz, notas repetidas a gran velocidad y disonancias percusivas (acciaccaturas) que daban 'chispa' a la música.",
+                works: [
+                  "Sonata K. 141 (Toccata)",
+                  "Sonata K. 1 in re minore (Sonata K. 1 en Re menor)",
+                  "Sonata K. 466 (Lírica)",
+                  "Sonata K. 87 in si minore (Sonata K. 87)",
+                  "Sonata K. 380 'Cortège' (Sonata K. 380 'Cortejo')",
+                  "Sonata K. 27 in si minore (Sonata K. 27)",
+                  "Fuga del gatto K. 30 (La Fuga del Gato)",
+                  "Sonata K. 119 in re maggiore (Sonata K. 119)",
+                  "Sonata K. 208 (Cantabile)",
+                  "Sonata K. 9 (Pastorale)",
+                  "Sonata K. 531 in mi maggiore (Sonata K. 531)",
+                  "Sonata K. 213 (Andante)",
+                  "Sonata K. 492 in re maggiore (Sonata K. 492)",
+                  "Stabat Mater",
+                  "Salve Regina",
+                  "Sonata K. 159 'La Caccia' (La Caza)",
+                  "Sonata K. 322",
+                  "Sonata K. 427",
+                  "Sonata K. 517",
+                  "Sonata K. 455"
+                ]
+              },
+              {
+                id: "handel",
+                name: "Georg Friedrich Händel",
+                life: "1685 - 1759",
+                country: "Alemania/UK",
+                image: "https://upload.wikimedia.org/wikipedia/commons/4/4c/Haendel.jpg",
+                style: "Majestuoso, coral, operístico.",
+                bio: "Händel fue el primer compositor verdaderamente cosmopolita y empresario de la historia. Nacido en Alemania, aprendió ópera en Italia y triunfó en Londres, convirtiéndose en un ídolo nacional británico. A diferencia de Bach, que escribía para la iglesia, Händel escribía para el gran público teatral. Su estilo es directo, grandioso y lleno de efectos dramáticos. Aunque es famoso por sus oratorios masivos, fue un tecladista formidable (famoso por sus duelos de improvisación). Sus suites para clavecín contienen algunas de las melodías más bellas del barroco. Tenía un físico imponente y un carácter fuerte, capaz de gestionar teatros, contratar divas y componer obras maestras a una velocidad vertiginosa.",
+                works: [
+                  "Messiah: Hallelujah (El Mesías: Aleluya)",
+                  "Water Music (Música Acuática)",
+                  "Music for the Royal Fireworks (Música para los Reales Fuegos de Artificio)",
+                  "Suite de pièces de clavecin No. 5 'The Harmonious Blacksmith' (El Herrero Armonioso)",
+                  "Zadok the Priest",
+                  "Rinaldo: Lascia ch'io pianga",
+                  "Serse: Ombra mai fu",
+                  "Suite in D minor: Sarabande (Sarabanda en Re menor)",
+                  "Organ Concerto Op. 4 No. 4 (Concierto para Órgano)",
+                  "Dixit Dominus",
+                  "Arrival of the Queen of Sheba (Llegada de la Reina de Saba)",
+                  "Giulio Cesare in Egitto",
+                  "Chaconne in G major HWV 435 (Chacona en Sol mayor)",
+                  "Ode for St. Cecilia's Day (Oda para el día de Santa Cecilia)",
+                  "Judas Maccabaeus (Judas Macabeo)",
+                  "Alcina: Tornami a vagheggiar",
+                  "Coronation Anthems (Himnos de Coronación)",
+                  "Keyboard Suite No. 7 in G minor (Suite para teclado No. 7)",
+                  "Concerto Grosso Op. 6 No. 12",
+                  "Dettingen Te Deum"
+                ]
+              },
+              {
+                id: "vivaldi",
+                name: "Antonio Vivaldi",
+                life: "1678 - 1741",
+                country: "Italia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/b/bd/Vivaldi.jpg",
+                style: "Brillante, enérgico, descriptivo.",
+                bio: "Vivaldi, el 'Cura Pelirrojo', inyectó una vitalidad rítmica a la música europea que cambió el curso de la historia. Trabajó en Venecia en un orfanato para niñas (el Ospedale della Pietà), que contaba con una orquesta famosa en toda Europa. Para ellas escribió cientos de conciertos llenos de fuego y virtuosismo. Vivaldi estableció la estructura del concierto en tres movimientos (Rápido-Lento-Rápido). Fue un pionero de la música programática (música que cuenta una historia), siendo 'Las Cuatro Estaciones' el ejemplo supremo, donde los violines imitan pájaros, tormentas, perros y campesinos ebrios. Aunque murió pobre y olvidado en Viena, su influencia fue tal que Bach transcribió muchos de sus conciertos para teclado para aprender de él.",
+                works: [
+                  "Le quattro stagioni (Las Cuatro Estaciones)",
+                  "Gloria in D major RV 589",
+                  "L'estro armonico Op. 3 No. 8",
+                  "Stabat Mater",
+                  "Mandolin Concerto in C major (Concierto para Mandolina)",
+                  "La Follia (Variaciones sobre La Follia)",
+                  "Concerto 'La Notte' (Concierto para flauta 'La Noche')",
+                  "Nisi Dominus: Cum Dederit",
+                  "Concerto for Two Trumpets (Concierto para Dos Trompetas)",
+                  "Bajazet: Sposa son disprezzata",
+                  "Concerto for 4 Violins in B minor (Concierto para 4 Violines)",
+                  "Nulla in mundo pax sincera",
+                  "Bassoon Concerto in E minor (Concierto para Fagot)",
+                  "Dixit Dominus",
+                  "Griselda: Agitata da due venti",
+                  "Concerto for Lute in D major (Concierto para Laúd)",
+                  "Magnificat RV 610",
+                  "Concerto 'Il Gardellino' (El Jilguero)",
+                  "Concerto for Two Cellos (Concierto para Dos Cellos)",
+                  "Olimpiade (Obertura)"
+                ]
+              },
+              {
+                id: "couperin",
+                name: "François Couperin",
+                life: "1668 - 1733",
+                country: "Francia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/22/Francois_Couperin_2.jpg",
+                style: "Elegante, ornamentado, descriptivo.",
+                bio: "Conocido como 'Couperin le Grand' (El Grande) para distinguirlo de su familia de músicos, fue el organista de la Capilla Real de Luis XIV y el maestro absoluto del clavecín francés. Su música es la quintaesencia del estilo rococó francés: elegante, refinada, llena de ornamentos precisos y con un toque de melancolía aristocrática. Escribió un famoso tratado, 'El arte de tocar el clavecín', que aún hoy se estudia. Sus piezas suelen tener títulos descriptivos y evocadores ('Las Barricadas Misteriosas', 'El Ruiseñor en el Amor'), alejándose de las formas abstractas italianas y alemanas para crear pequeñas pinturas sonoras llenas de ingenio.",
+                works: [
+                  "Les Barricades Mystérieuses (Las Barricadas Misteriosas)",
+                  "Le Rossignol en Amour (El Ruiseñor en el Amor)",
+                  "Le Tic-Toc-Choc ou Les Maillotins",
+                  "Les Ombres Errantes (Las Sombras Errantes)",
+                  "L'Art de toucher le clavecin (Preludios)",
+                  "Concerts Royaux (Conciertos Reales)",
+                  "Leçons de ténèbres (Lecciones de tinieblas)",
+                  "Les Nations (Las Naciones)",
+                  "L'Apothéose de Lully",
+                  "Messe pour les couvents (Misa para los conventos)",
+                  "La Favorite (La Favorita - Clavecín)",
+                  "Les Moissonneurs (Los Segadores)",
+                  "Passacaille en Si menor",
+                  "Les Fastes de la grande et ancienne Mxnxstrxndxsx",
+                  "La Visionnaire",
+                  "Troisième Leçon de Ténèbres",
+                  "Pièces de violes",
+                  "Le Parnasse ou L'Apothéose de Corelli",
+                  "La Misterieuse",
+                  "Les Petits Moulins à Vent (Los Pequeños Molinos de Viento)"
+                ]
+              },
+              {
+                id: "rameau",
+                name: "Jean-Philippe Rameau",
+                life: "1683 - 1764",
+                country: "Francia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Jean-Philippe_Rameau_%281683-1764%29.jpg",
+                style: "Teórico, dramático, brillante.",
+                bio: "Rameau fue un genio tardío que revolucionó la música dos veces: primero como teórico, estableciendo las bases de la armonía moderna (acordes, inversiones) que usamos hoy, y luego como compositor de ópera a los 50 años. Su música para teclado es audaz, virtuosa y llena de carácter, llevando la técnica del clavecín al límite. Sus óperas son espectáculos dramáticos con orquestaciones ricas y efectos sonoros innovadores (terremotos, tormentas). Rameau defendía la razón y la naturaleza como fuentes de la música, y sus obras poseen una vitalidad rítmica y una riqueza armónica que lo distinguen de sus contemporáneos.",
+                works: [
+                  "Gavotte et six doubles (Gavota y seis variaciones)",
+                  "Le Rappel des Oiseaux (La Llamada de los Pájaros)",
+                  "La Poule (La Gallina)",
+                  "Tambourin (Tamboril)",
+                  "Les Sauvages (Los Salvajes)",
+                  "Les Cyclopes (Los Cíclopes)",
+                  "L'Enharmonique (La Enarmónica)",
+                  "Les Indes Galantes (Las Indias Galantes - Ópera/Suite)",
+                  "Castor et Pollux",
+                  "Platée",
+                  "Dardanus",
+                  "Hippolyte et Aricie",
+                  "Zoroastre",
+                  "Pièces de clavecin en concerts",
+                  "Les Boréades",
+                  "L'Entretien des Muses (La Conversación de las Musas)",
+                  "La Dauphine",
+                  "L'Égyptienne",
+                  "Pigmalion",
+                  "Naïs (Obertura)"
+                ]
+              },
+              {
+                id: "purcell",
+                name: "Henry Purcell",
+                life: "1659 - 1695",
+                country: "Reino Unido",
+                image: "https://upload.wikimedia.org/wikipedia/commons/a/a2/Henry_Purcell.jpg",
+                style: "Melancólico, inglés, teatral.",
+                bio: "Conocido como el 'Orfeo Británico', Purcell fue el mayor talento musical que Inglaterra produjo en siglos. Murió trágicamente joven a los 36 años, pero dejó un legado inmenso. Poseía un don sobrenatural para poner música al idioma inglés, capturando sus inflexiones y ritmos naturales. Su música combina el contrapunto aprendido del pasado con una expresividad moderna, caracterizada por el uso de disonancias agridulces que crean una melancolía única. Su ópera 'Dido y Eneas' contiene el lamento más famoso del barroco. Sus obras para teclado, aunque breves, son joyas de intimidad y nobleza.",
+                works: [
+                  "Suite No. 2 in G minor (Suite para Clavecín No. 2)",
+                  "A New Ground",
+                  "Dido and Aeneas: Dido's Lament (Lamento de Dido)",
+                  "King Arthur (El Rey Arturo)",
+                  "The Fairy Queen (La Reina de las Hadas)",
+                  "Music for the Funeral of Queen Mary (Música para el Funeral de la Reina María)",
+                  "Abdelazer: Rondeau",
+                  "Ode for St. Cecilia's Day (Oda para el día de Santa Cecilia)",
+                  "Rejoice in the Lord Alway",
+                  "Chacony in G minor (Chacona en Sol menor)",
+                  "Te Deum and Jubilate",
+                  "Hear my prayer, O Lord",
+                  "Sound the Trumpet",
+                  "My Heart is Inditing",
+                  "Sonata of Four Parts",
+                  "If Music be the Food of Love",
+                  "Ground in C minor",
+                  "The Indian Queen",
+                  "Thou Knowest, Lord, the Secrets of our Hearts",
+                  "Voluntary for Double Organ"
+                ]
+              },
+              {
+                id: "telemann",
+                name: "Georg Philipp Telemann",
+                life: "1681 - 1767",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/8/84/Georg_Philipp_Telemann.jpg",
+                style: "Prolífico, galante, cosmopolita.",
+                bio: "En su época, Telemann era mucho más famoso y respetado que J.S. Bach. Fue probablemente el compositor más prolífico de la historia de la música occidental (se le atribuyen más de 3.000 obras). Telemann era un hombre de mundo, en gran parte autodidacta, que fundó orquestas y publicó su propia música. Su estilo actuó como un puente vital entre el barroco denso y el naciente estilo galante (pre-clásico). Incorporó melodías folclóricas polacas y elegancia francesa en su sólida estructura alemana. Su música para teclado, especialmente sus Fantasías, es ligera, cantable y llena de encanto, diseñada para el disfrute de los aficionados y no solo de los expertos.",
+                works: [
+                  "36 Fantasias for Harpsichord (36 Fantasías para Clavecín)",
+                  "Burlesque Overture (Obertura Burlesca - Teclado)",
+                  "Tafelmusik (Música de Mesa)",
+                  "Viola Concerto in G major (Concierto para Viola)",
+                  "Don Quixote Suite (Suite Don Quijote)",
+                  "Concerto for Recorder and Flute (Concierto para Flauta y Flauta Dulce)",
+                  "Paris Quartets (Cuartetos de París)",
+                  "12 Fantasias for Solo Flute (12 Fantasías para Flauta Sola)",
+                  "Trumpet Concerto in D major (Concierto para Trompeta)",
+                  "Der Tag des Gerichts (El Día del Juicio)",
+                  "Pimpinone (Intermezzo cómico)",
+                  "Cantata 'Ino'",
+                  "Wassermusik 'Hamburger Ebb und Fluth' (Música Acuática)",
+                  "Concerto for 4 Violins (Concierto para 4 Violines)",
+                  "Methodical Sonatas (Sonatas Metódicas)",
+                  "Brockes Passion (Pasión según Brockes)",
+                  "Overture-Suite in A minor (Obertura-Suite en La menor)",
+                  "Concerto for 3 Trumpets (Concierto para 3 Trompetas)",
+                  "Gulliver Suite (Suite Gulliver para 2 violines)",
+                  "Essercizii Musici"
+                ]
+              }
+            ]
+          },
+          clasico: {
+            title: "Periodo Clásico",
+            years: "1750 - 1820",
+            description: "La Era de la Razón, la Ilustración y el nacimiento del PIANO moderno. El Clasicismo surge como una búsqueda de claridad, proporción, equilibrio y elegancia natural, rechazando la complejidad y el adorno excesivo del Barroco. Viena se convierte en la capital musical de Europa. Es la época donde se establecen las formas estructurales más importantes de la música occidental: la Forma Sonata, la Sinfonía y el Cuarteto de Cuerdas. El Piano-Forte reemplaza definitivamente al Clavecín, permitiendo por primera vez realizar dinámicas graduales (crescendos y diminuendos) y una expresión más matizada. La música deja de ser solo para la iglesia o la corte y entra en las salas de concierto públicas y en los hogares de la burguesía.",
+            composers: [
+              {
+                id: "mozart",
+                name: "Wolfgang Amadeus Mozart",
+                life: "1756 - 1791",
+                country: "Austria",
+                image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Wolfgang-amadeus-mozart_1.jpg",
+                style: "Perfecto, elegante, operístico.",
+                bio: "Mozart es el milagro de la historia de la música. Niño prodigio que viajó por toda Europa tocando ante reyes, maduró hasta convertirse en un compositor de una perfección formal y una profundidad emocional inigualables. Fue el primer gran virtuoso del piano moderno y sus 27 conciertos para piano son la piedra angular del repertorio, concebidos como mini-óperas donde el solista dialoga dramáticamente con la orquesta. Sus sonatas para piano, a menudo descritas como 'demasiado fáciles para los niños y demasiado difíciles para los artistas', esconden bajo su superficie galante una profunda comprensión de la condición humana. Mozart escribía con una facilidad pasmosa, creando partituras limpias y completas en su mente antes de escribirlas.",
+                works: [
+                  "Klavierkonzert Nr. 21 C-Dur 'Elvira Madigan' (Concierto para Piano n.º 21)",
+                  "Klavierkonzert Nr. 23 A-Dur (Concierto para Piano n.º 23)",
+                  "Klaviersonate Nr. 11 A-Dur 'Rondo Alla Turca' (Sonata para Piano n.º 11)",
+                  "Klaviersonate Nr. 16 C-Dur 'Facile' (Sonata para Piano n.º 16)",
+                  "Fantasie d-Moll K. 397 (Fantasía en Re menor)",
+                  "Klavierkonzert Nr. 20 d-Moll (Concierto para Piano n.º 20)",
+                  "Klaviersonate Nr. 8 a-Moll (Sonata para Piano n.º 8)",
+                  "Variationen über 'Ah vous dirai-je, Maman' (Variaciones Estrellita)",
+                  "Sinfonie Nr. 40 g-Moll (Sinfonía n.º 40)",
+                  "Eine kleine Nachtmusik (Pequeña Serenata Nocturna)",
+                  "Requiem d-Moll (Réquiem)",
+                  "Sinfonie Nr. 41 'Jupiter' (Sinfonía Júpiter)",
+                  "Die Zauberflöte (La Flauta Mágica)",
+                  "Klarinettenkonzert A-Dur (Concierto para Clarinete)",
+                  "Le nozze di Figaro (Las Bodas de Fígaro)",
+                  "Don Giovanni",
+                  "Sinfonie Nr. 25 g-Moll (Sinfonía n.º 25)",
+                  "Krönungsmesse (Misa de la Coronación)",
+                  "Così fan tutte",
+                  "Ave Verum Corpus"
+                ]
+              },
+              {
+                id: "beethoven",
+                name: "Ludwig van Beethoven",
+                life: "1770 - 1827",
+                country: "Alemania/Austria",
+                image: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Beethoven.jpg",
+                style: "Revolucionario, heroico, intenso.",
+                bio: "Beethoven es el titán que liberó a la música. Comenzó en el estilo clásico de Haydn y Mozart, pero su personalidad indomable y la tragedia de su sordera lo llevaron a romper todas las reglas. Para el piano, escribió 32 sonatas que son conocidas como el 'Nuevo Testamento' de la música (el Antiguo es 'El Clave' de Bach). Beethoven exigió a los fabricantes de pianos instrumentos más fuertes, grandes y resonantes para soportar su furia y sus contrastes extremos. Transformó la sonata de un entretenimiento de salón en una epopeya monumental. Su música expresa la lucha del individuo contra el destino y el triunfo final de la voluntad humana.",
+                works: [
+                  "Klaviersonate Nr. 14 'Mondschein' (Sonata Claro de Luna)",
+                  "Klaviersonate Nr. 8 'Pathétique' (Sonata Patética)",
+                  "Klaviersonate Nr. 23 'Appassionata' (Sonata Appassionata)",
+                  "Klaviersonate Nr. 21 'Waldstein' (Sonata Waldstein)",
+                  "Klaviersonate Nr. 17 'Der Sturm' (Sonata La Tempestad)",
+                  "Klaviersonate Nr. 26 'Les Adieux' (Sonata Los Adioses)",
+                  "Klavierkonzert Nr. 5 'Emperor' (Concierto para Piano n.º 5 'Emperador')",
+                  "Für Elise (Para Elisa)",
+                  "Diabelli-Variationen (Variaciones Diabelli)",
+                  "Klaviersonate Nr. 29 'Hammerklavier' (Sonata Hammerklavier)",
+                  "Sinfonie Nr. 5 (Sinfonía n.º 5 'El Destino')",
+                  "Sinfonie Nr. 9 'Choral' (Sinfonía n.º 9 'Coral')",
+                  "Sinfonie Nr. 3 'Eroica' (Sinfonía n.º 3 'Heroica')",
+                  "Sinfonie Nr. 6 'Pastorale' (Sinfonía n.º 6 'Pastoral')",
+                  "Violinkonzert D-Dur (Concierto para Violín)",
+                  "Sinfonie Nr. 7 (Sinfonía n.º 7)",
+                  "Missa Solemnis",
+                  "Fidelio (Obertura)",
+                  "Egmont Overture (Obertura Egmont)",
+                  "Große Fuge (Gran Fuga para cuarteto)"
+                ]
+              },
+              {
+                id: "haydn",
+                name: "Joseph Haydn",
+                life: "1732 - 1809",
+                country: "Austria",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/23/Joseph_Haydn.jpg",
+                style: "Ingenioso, padre, estructural.",
+                bio: "Conocido como 'Papá Haydn', fue el arquitecto del estilo clásico. Aislado durante años en el palacio de los príncipes Esterházy, se vio 'obligado a ser original'. Es el padre de la Sinfonía y del Cuarteto de Cuerdas. Para el piano, escribió más de 60 sonatas que son tesoros de ingenio, humor y claridad estructural. Haydn trataba el piano con un carácter experimental, probando efectos de pedal, pausas repentinas y contrastes dinámicos. Su música irradia un optimismo saludable y una inteligencia aguda. Fue maestro de Beethoven y gran amigo de Mozart, a quien admiraba profundamente.",
+                works: [
+                  "Klaviersonate C-Dur Hob. XVI:50 (Sonata para Piano en Do mayor)",
+                  "Klaviersonate Es-Dur Hob. XVI:52 (Sonata para Piano en Mi bemol)",
+                  "Andante mit Variationen f-Moll (Variaciones en Fa menor)",
+                  "Klavierkonzert D-Dur (Concierto para Piano en Re mayor)",
+                  "Sinfonie Nr. 94 'The Surprise' (Sinfonía n.º 94 'La Sorpresa')",
+                  "Sinfonie Nr. 104 'London' (Sinfonía n.º 104 'Londres')",
+                  "Trompetenkonzert Es-Dur (Concierto para Trompeta)",
+                  "Kaiserquartett (Cuarteto 'El Emperador')",
+                  "Die Schöpfung (La Creación)",
+                  "Sinfonie Nr. 45 'Abschied' (Sinfonía n.º 45 'Los Adioses')",
+                  "Cellokonzert Nr. 1 C-Dur (Concierto para Cello n.º 1)",
+                  "Sinfonie Nr. 101 'The Clock' (Sinfonía n.º 101 'El Reloj')",
+                  "Die sieben letzten Worte (Las Siete Últimas Palabras de Cristo)",
+                  "Nelson-Messe (Misa Nelson)",
+                  "Sinfonie Nr. 88 (Sinfonía n.º 88)",
+                  "Lerchenquartett (Cuarteto 'La Alondra')",
+                  "Sinfonie Nr. 103 'Paukenwirbel' (Sinfonía 'Redoble de Timbal')",
+                  "Te Deum",
+                  "Die Jahreszeiten (Las Estaciones - Oratorio)",
+                  "Klaviersonate h-Moll Hob. XVI:32 (Sonata en Si menor)"
+                ]
+              },
+              {
+                id: "clementi",
+                name: "Muzio Clementi",
+                life: "1752 - 1832",
+                country: "Italia/UK",
+                image: "https://upload.wikimedia.org/wikipedia/commons/f/f6/Muzio_clementi.jpg",
+                style: "Virtuoso, pianístico, industrial.",
+                bio: "Clementi es justamente llamado el 'Padre del Piano'. Fue el primer compositor que dedicó su vida casi exclusivamente a este instrumento, no solo como músico sino también como fabricante y editor. Famoso por su duelo musical con Mozart ante el emperador (que terminó en empate técnico), Clementi desarrolló una técnica pianística moderna, basada en el virtuosismo de terceras, octavas y una brillantez mecánica que influyó decisivamente en Beethoven. Sus sonatas, a menudo relegadas al estudio, son obras maestras dramáticas y potentes que anticipan el romanticismo. Su colección 'Gradus ad Parnassum' sigue siendo una biblia técnica para los pianistas.",
+                works: [
+                  "Sonatina Op. 36 No. 1",
+                  "Piano Sonata in F sharp minor Op. 25 No. 5 (Sonata en Fa sostenido menor)",
+                  "Gradus ad Parnassum",
+                  "Piano Sonata 'Didone Abbandonata' (Sonata 'Didone Abbandonata')",
+                  "Capriccio in C major (Capricho en Do mayor)",
+                  "Piano Sonata Op. 40 No. 2 (Sonata Op. 40 n.º 2)",
+                  "Piano Concerto in C major (Concierto para Piano en Do)",
+                  "Toccata Op. 11",
+                  "Piano Sonata Op. 12 No. 1 (Sonata Op. 12 n.º 1)",
+                  "Symphony No. 4 (Sinfonía n.º 4)",
+                  "Symphony No. 1 (Sinfonía n.º 1)",
+                  "Piano Sonata for 4 hands (Sonata a 4 manos)",
+                  "Overture in D major (Obertura en Re)",
+                  "Monferrinas (Danzas)",
+                  "Piano Sonata Op. 50 No. 3",
+                  "Piano Sonata Op. 7 No. 3",
+                  "Piano Trio Op. 27 No. 2",
+                  "Sonatina Op. 36 No. 3",
+                  "Duettino for 4 hands",
+                  "Musical Characteristics"
+                ]
+              },
+              {
+                id: "cpebach",
+                name: "C.P.E. Bach",
+                life: "1714 - 1788",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/2a/CPE_Bach.jpg",
+                style: "Sensible, expresivo, impredecible.",
+                bio: "Carl Philipp Emanuel Bach, el segundo hijo de J.S. Bach, fue mucho más famoso que su padre durante la segunda mitad del siglo XVIII. Fue el máximo exponente del 'Empfindsamer Stil' (Estilo Sensible), una música que buscaba expresar las emociones cambiantes y subjetivas del individuo. Su obra para teclado (Clavicordio y Piano-Forte temprano) es fundamental: rompió con la rigidez barroca introduciendo cambios bruscos de humor, pausas dramáticas y armonías sorprendentes. Mozart dijo de él: 'Él es el padre, nosotros somos los chicos'. Su tratado sobre cómo tocar el teclado fue la guía fundamental para Haydn, Mozart y Beethoven.",
+                works: [
+                  "Solfeggietto in C minor (Solfeggietto en Do menor)",
+                  "Piano Sonata in A major (Sonata para piano en La mayor)",
+                  "Rondo 'Abschied von meinem Silbermannischen Claviere' (Adiós a mi clavecín)",
+                  "Württemberg Sonatas (Sonatas de Württemberg)",
+                  "Concerto for Harpsichord and Fortepiano (Concierto para Clavecín y Fortepiano)",
+                  "Prussian Sonatas (Sonatas Prusianas)",
+                  "Symphony in E minor (Sinfonía en Mi menor)",
+                  "Flute Concerto in D minor (Concierto para Flauta en Re menor)",
+                  "Magnificat",
+                  "Cello Concerto in A major (Concierto para Cello en La mayor)",
+                  "Symphony in D major (Sinfonía en Re mayor)",
+                  "Die Israeliten in der Wüste (Los Israelitas en el Desierto - Oratorio)",
+                  "Phyllis und Thirsis",
+                  "Symphony in B minor (Sinfonía en Si menor)",
+                  "Heilig (Santo)",
+                  "Sonata in G minor (Sonata en Sol menor)",
+                  "Freie Fantasie fürs Clavier (Fantasía libre para teclado)",
+                  "Keyboard Concerto in D minor (Concierto para teclado)",
+                  "Versuch über die wahre Art das Clavier zu spielen (Tratado)",
+                  "Organ Sonata in G minor"
+                ]
+              },
+              {
+                id: "gluck",
+                name: "C.W. Gluck",
+                life: "1714 - 1787",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/2c/Christoph_Willibald_Gluck.jpg",
+                style: "Noble, reformista, dramático.",
+                bio: "Christoph Willibald Gluck es recordado como el gran reformador de la ópera. Se rebeló contra el exceso de virtuosismo vocal de su época, donde los cantantes dictaban la música, y buscó devolver el drama y la poesía al centro de la escena. Su lema era la 'bella simplicidad'. Aunque su producción principal es operística, sus melodías poseían tal pureza y nobleza clásica que fueron transcritas innumerables veces para piano (especialmente por compositores posteriores como Sgambati o Kempff). Su música para ballet y sus oberturas tienen una fuerza rítmica y una claridad que definieron el clasicismo orquestal.",
+                works: [
+                  "Melodie from Orfeo ed Euridice (Melodía de Orfeo - Arr. Piano Sgambati)",
+                  "Gavotte from Iphigénie en Aulide (Gavota - Arr. Piano Brahms)",
+                  "Orfeo ed Euridice (Orfeo y Eurídice)",
+                  "Dance of the Blessed Spirits (Danza de los Espíritus Bienaventurados)",
+                  "Alceste (Obertura)",
+                  "Iphigénie en Tauride (Ifigenia en Táuride)",
+                  "Armide",
+                  "Paride ed Elena: O del mio dolce ardor",
+                  "Iphigénie en Aulide (Ifigenia en Áulide)",
+                  "Don Juan (Ballet)",
+                  "Ezio",
+                  "De Profundis",
+                  "Dance of the Furies (Danza de las Furias)",
+                  "Telemaco",
+                  "La Clemenza di Tito",
+                  "Semiramide",
+                  "Echo et Narcisse",
+                  "Ballet Suite (Suite de Ballet)",
+                  "Sinfonia in G major",
+                  "Trio Sonata No. 1"
+                ]
+              },
+              {
+                id: "salieri",
+                name: "Antonio Salieri",
+                life: "1750 - 1825",
+                country: "Italia/Austria",
+                image: "https://upload.wikimedia.org/wikipedia/commons/9/90/Antonio_Salieri_01.jpg",
+                style: "Dramático, pedagogo, vienés.",
+                bio: "Antonio Salieri fue la figura más poderosa de la música en la Viena imperial, Kapellmeister de la corte durante 36 años. Injustamente difamado por la ficción (la película Amadeus) como el enemigo envidioso de Mozart, en realidad fue un compositor respetado y un maestro generoso que enseñó a Beethoven, Schubert, Liszt y al hijo de Mozart. Su música, especialmente sus óperas y conciertos para piano, es un ejemplo perfecto del estilo clásico vienés: melodiosa, dramáticamente efectiva y brillantemente orquestada. Sus conciertos para piano son obras encantadoras que merecen ser redescubiertas.",
+                works: [
+                  "Piano Concerto in C major (Concierto para Piano en Do mayor)",
+                  "Piano Concerto in B-flat major (Concierto para Piano en Si bemol)",
+                  "26 Variations on La Follia (26 Variaciones sobre La Follia)",
+                  "Les Danaïdes (Las Danaides)",
+                  "Tarare (Obertura)",
+                  "Falstaff",
+                  "Sinfonia 'La Veneziana' (Sinfonía La Veneciana)",
+                  "Requiem in C minor (Réquiem en Do menor)",
+                  "Axur, Re d'Ormus",
+                  "Concerto for Flute and Oboe (Concierto para Flauta y Oboe)",
+                  "La passione di Gesù Cristo (La Pasión de Jesucristo)",
+                  "Prima la musica e poi le parole",
+                  "Armida (Obertura)",
+                  "Mass in D major (Misa en Re mayor)",
+                  "L'Europa riconosciuta",
+                  "Sinfonia 'Il Giorno Onomastico'",
+                  "Organ Concerto in C major",
+                  "Triple Concerto",
+                  "La Grotta di Trofonio",
+                  "Te Deum"
+                ]
+              },
+              {
+                id: "boccherini",
+                name: "Luigi Boccherini",
+                life: "1743 - 1805",
+                country: "Italia/España",
+                image: "https://upload.wikimedia.org/wikipedia/commons/5/58/Luigi_Boccherini.jpg",
+                style: "Galante, suave, españolado.",
+                bio: "Luigi Boccherini fue un virtuoso del violonchelo que desarrolló un estilo único, conocido como 'estilo galante', caracterizado por su encanto, suavidad y elegancia melódica. Pasó gran parte de su vida en España al servicio de la corte, lo que impregnó su música de ritmos y colores ibéricos (como el fandango y el uso de la guitarra en sus quintetos). Boccherini liberó al violonchelo de su rol de acompañante, dándole un papel solista y cantante. Su famoso 'Minueto' es una de las melodías más reconocibles de la era clásica. Su música posee una melancolía luminosa y una textura aterciopelada inconfundible.",
+                works: [
+                  "Minuet from String Quintet in E major (Minueto)",
+                  "Sonata for Cello and Continuo in A major (Sonata para Cello en La)",
+                  "Guitar Quintet No. 4 'Fandango' (Quinteto 'El Fandango')",
+                  "Musica notturna delle strade di Madrid (Música nocturna de las calles de Madrid)",
+                  "Cello Concerto in B-flat major (Concierto para Cello en Si bemol)",
+                  "Stabat Mater",
+                  "Symphony No. 6 'La Casa del Diavolo' (Sinfonía 'La Casa del Diablo')",
+                  "Guitar Quintet No. 9 'La Ritirata di Madrid' (Quinteto 'La Retirada de Madrid')",
+                  "Symphony in C minor (Sinfonía en Do menor)",
+                  "String Trios Op. 14 (Tríos de Cuerda)",
+                  "Symphony No. 4 (Sinfonía n.º 4)",
+                  "Cello Concerto in G major (Concierto para Cello en Sol mayor)",
+                  "String Quartet Op. 32 (Cuarteto de Cuerdas Op. 32)",
+                  "Gloria",
+                  "Cello Sonata in G major",
+                  "Keyboard Quintet Op. 57",
+                  "Symphony No. 3",
+                  "Clementina (Zarzuela)",
+                  "String Quintet in C major",
+                  "Sonata for 2 Cellos"
+                ]
+              }
+            ]
+          },
+          romantico: {
+            title: "Periodo Romántico",
+            years: "1820 - 1900",
+            description: "El Romanticismo marca la edad de oro del Piano. El instrumento evoluciona tecnológicamente, ganando un marco de hierro, cuerdas más tensas y pedales que permiten una resonancia casi orquestal. El piano se convierte en el confidente íntimo de los compositores, el vehículo perfecto para expresar la subjetividad extrema, la soledad, la pasión y el virtuosismo sobrehumano. Surgen los géneros de la 'pieza de carácter' (Nocturnos, Baladas, Impromptus), obras breves que capturan un estado de ánimo poético en un instante. Los compositores románticos buscan fusionar la música con la literatura y la naturaleza, rompiendo las estructuras clásicas para dejar fluir la fantasía y la narración emocional.",
+            composers: [
+              {
+                id: "chopin",
+                name: "Frédéric Chopin",
+                life: "1810 - 1849",
+                country: "Polonia/Francia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/e/e8/Frederic_Chopin_photo.jpeg",
+                style: "Pianístico, poético, nacionalista.",
+                bio: "Chopin es el único gran compositor de la historia que dedicó su genio casi exclusivamente al piano. Nacido en Polonia y exiliado en París, su música es una mezcla de nostalgia patriótica (Polonesas, Mazurkas) y poesía cosmopolita (Nocturnos, Valses). Chopin reinventó la técnica pianística: liberó los dedos de la rigidez académica, basando su técnica en la flexibilidad de la muñeca y el peso del brazo. Su uso del pedal de resonancia creó atmósferas sonoras inéditas, permitiendo que el piano 'cantara' melodías largas sostenidas sobre armonías dispersas. Su música evita el virtuosismo vacío; cada nota tiene un significado expresivo. Era un hombre reservado que prefería tocar en salones íntimos antes que en grandes salas de concierto.",
+                works: [
+                  "Nocturne Op. 9 No. 2 (Nocturno en Mi bemol mayor)",
+                  "Ballade No. 1 in G minor (Balada n.º 1 en Sol menor)",
+                  "Scherzo No. 2 in B-flat minor (Scherzo n.º 2)",
+                  "Polonaise 'Héroïque' Op. 53 (Polonesa Heroica)",
+                  "Prélude Op. 28 No. 15 'Raindrop' (Preludio 'Gota de Lluvia')",
+                  "Étude Op. 25 No. 11 'Winter Wind' (Estudio 'Viento de Invierno')",
+                  "Valse du Petit Chien (Vals del Minuto)",
+                  "Sonata No. 2 'Marche Funèbre' (Sonata n.º 2 'Marcha Fúnebre')",
+                  "Fantaisie-Impromptu",
+                  "Piano Concerto No. 1 (Concierto para Piano n.º 1)",
+                  "Barcarolle Op. 60 (Barcarola)",
+                  "Valse in C-sharp minor Op. 64 No. 2 (Vals en Do sostenido menor)",
+                  "Polonaise 'Military' Op. 40 No. 1 (Polonesa Militar)",
+                  "Mazurkas Op. 24",
+                  "Berceuse Op. 57 (Canción de Cuna)",
+                  "Étude Op. 10 No. 12 'Revolutionary' (Estudio Revolucionario)",
+                  "Ballade No. 4 in F minor (Balada n.º 4)",
+                  "Scherzo No. 3",
+                  "Piano Concerto No. 2 (Concierto para Piano n.º 2)",
+                  "Andante spianato et grande polonaise brillante"
+                ]
+              },
+              {
+                id: "liszt",
+                name: "Franz Liszt",
+                life: "1811 - 1886",
+                country: "Hungría",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/25/Franz_Liszt_by_Nadar.jpg",
+                style: "Virtuoso, transformador, místico.",
+                bio: "Franz Liszt fue el pianista más grande que ha pisado la tierra. Fue la primera 'Rockstar' de la historia, provocando desmayos e histeria colectiva ('Lisztomanía') en sus conciertos. Expandió la técnica del piano hasta límites que parecían imposibles, haciendo que el instrumento sonara como una orquesta completa con truenos, campanas y arpas. Pero Liszt fue más que un virtuoso: fue un visionario que inventó el 'Poema Sinfónico', transformó la estructura musical a través de la 'transformación temática' y apoyó generosamente a todos sus contemporáneos (Chopin, Wagner, Berlioz). Al final de su vida, se ordenó religioso y compuso música mística y experimental que anticipaba el impresionismo y la atonalidad.",
+                works: [
+                  "Hungarian Rhapsody No. 2 (Rapsodia Húngara n.º 2)",
+                  "Liebestraum No. 3 (Sueño de Amor)",
+                  "La Campanella (Grandes Études de Paganini)",
+                  "Un Sospiro (Estudio de Concierto)",
+                  "Transcendental Étude No. 12 'Chasse-neige' (Estudio Trascendental 'Tormenta de Nieve')",
+                  "Piano Sonata in B minor (Sonata en Si menor)",
+                  "Mephisto Waltz No. 1 (Vals de Mefisto n.º 1)",
+                  "Piano Concerto No. 1 (Concierto para Piano n.º 1)",
+                  "Totentanz (Danza de la Muerte)",
+                  "Années de pèlerinage: Suisse (Años de Peregrinaje: Suiza)",
+                  "Les Préludes (Los Preludios - Poema Sinfónico)",
+                  "Faust Symphony (Sinfonía Fausto)",
+                  "Rhapsodie Espagnole (Rapsodia Española)",
+                  "Consolation No. 3 (Consolación)",
+                  "Dante Symphony (Sinfonía Dante)",
+                  "Piano Concerto No. 2 (Concierto para Piano n.º 2)",
+                  "Funérailles (Harmonies poétiques et religieuses)",
+                  "Benediction de Dieu dans la solitude",
+                  "Transcendental Étude No. 4 'Mazeppa'",
+                  "Vallée d'Obermann"
+                ]
+              },
+              {
+                id: "schumann",
+                name: "Robert Schumann",
+                life: "1810 - 1856",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/2d/Robert_Schumann_1850.jpg",
+                style: "Literario, bipolar, apasionado.",
+                bio: "Robert Schumann es la encarnación del alma romántica alemana: intensamente literario, apasionado y trágicamente inestable. Quiso ser un virtuoso del piano, pero se lesionó la mano con un aparato casero para fortalecer los dedos, lo que lo obligó a dedicarse a la composición. Su música para piano es un diario íntimo de su psique fragmentada, a menudo firmada por sus alter egos imaginarios: 'Florestan' (el héroe impetuoso) y 'Eusebius' (el soñador melancólico). Sus ciclos de piezas breves, como 'Carnaval' o 'Escenas de Niños', son caleidoscopios de emociones. Su amor por Clara Wieck (Clara Schumann), una de las mejores pianistas del siglo, inspiró gran parte de su obra. Terminó sus días en un asilo mental, víctima de alucinaciones auditivas.",
+                works: [
+                  "Piano Concerto in A minor (Concierto para Piano en La menor)",
+                  "Carnaval Op. 9",
+                  "Kreisleriana Op. 16",
+                  "Kinderszenen: Träumerei (Escenas de Niños: Ensueño)",
+                  "Symphonic Studies (Estudios Sinfónicos)",
+                  "Fantasie in C major (Fantasía en Do mayor)",
+                  "Album für die Jugend (Álbum para la juventud)",
+                  "Papillons Op. 2 (Mariposas)",
+                  "Davidsbündlertänze (Danzas de la Cofradía de David)",
+                  "Piano Quintet in E-flat major (Quinteto con Piano)",
+                  "Symphony No. 3 'Rhenish' (Sinfonía n.º 3 'Renana')",
+                  "Dichterliebe (Amor de Poeta - Ciclo de canciones)",
+                  "Symphony No. 4 (Sinfonía n.º 4)",
+                  "Cello Concerto (Concierto para Cello)",
+                  "Manfred Overture (Obertura Manfredo)",
+                  "Fantasiestücke Op. 12 (Piezas de Fantasía)",
+                  "Arabeske Op. 18",
+                  "Toccata Op. 7",
+                  "Piano Quartet in E-flat major",
+                  "Waldszenen (Escenas del Bosque)"
+                ]
+              },
+              {
+                id: "schubert",
+                name: "Franz Schubert",
+                life: "1797 - 1828",
+                country: "Austria",
+                image: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Franz_Schubert_by_Wilhelm_August_Rieder_1875.jpg",
+                style: "Lírico, íntimo, poético.",
+                bio: "Schubert vivió a la sombra de Beethoven en la misma ciudad, Viena, pero su mundo era diferente. Mientras Beethoven luchaba contra el destino ante grandes audiencias, Schubert componía música íntima para reuniones de amigos ('Schubertiadas'). Poseía un don melódico infinito; decía que 'cuando terminaba una pieza, ya tenía otra empezada en la cabeza'. Hizo cantar al piano como nadie antes. Sus Impromptus y Momentos Musicales son obras maestras de lirismo puro. Sus últimas sonatas para piano, escritas sabiendo que iba a morir joven, poseen una 'divina longitud' y una profundidad existencial que oscila entre la luz vienesa y el abismo de la muerte.",
+                works: [
+                  "Impromptu Op. 90 No. 3",
+                  "Wanderer Fantasy (Fantasía 'El Caminante')",
+                  "Piano Sonata D.960 in B-flat major (Sonata para Piano D.960)",
+                  "Moment Musical No. 3",
+                  "Fantasia in F minor for 4 hands (Fantasía en Fa menor a 4 manos)",
+                  "Erlkönig (El Rey de los Elfos - Lied)",
+                  "Ave Maria",
+                  "Symphony No. 8 'Unfinished' (Sinfonía n.º 8 'Inconclusa')",
+                  "Trout Quintet (Quinteto 'La Trucha')",
+                  "Ständchen (Serenata)",
+                  "Death and the Maiden Quartet (Cuarteto 'La Muerte y la Doncella')",
+                  "Winterreise (Viaje de Invierno)",
+                  "Symphony No. 9 'Great' (Sinfonía n.º 9 'La Grande')",
+                  "Mass in E-flat major (Misa en Mi bemol)",
+                  "Rosamunde (Música incidental)",
+                  "Impromptu Op. 142 No. 2",
+                  "Piano Sonata D.959 in A major",
+                  "Arpeggione Sonata",
+                  "Piano Trio No. 2",
+                  "Gretchen am Spinnrade (Margarita en la rueca)"
+                ]
+              },
+              {
+                id: "brahms",
+                name: "Johannes Brahms",
+                life: "1833 - 1897",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/a/a2/JohannesBrahms.jpg",
+                style: "Clásico-Romántico, denso, profundo.",
+                bio: "Brahms es el gran arquitecto del Romanticismo. Sentía el peso de la historia sobre sus hombros ('No tenéis idea de lo que es escuchar los pasos de un gigante como Beethoven detrás de ti'). Por ello, su música es extremadamente trabajada, densa y estructuralmente perfecta. Su escritura para piano es sinfónica, utilizando acordes gruesos, octavas y ritmos complejos (hemiolias) que ocupan todo el teclado. En sus últimos años, compuso miniaturas para piano (Intermezzi, Capriccios) que son confesiones íntimas de una belleza otoñal y melancólica, consideradas algunas de las músicas más tristes y bellas jamás escritas.",
+                works: [
+                  "Intermezzo Op. 118 No. 2",
+                  "Rhapsody in G minor Op. 79 No. 2 (Rapsodia en Sol menor)",
+                  "Piano Concerto No. 2 (Concierto para Piano n.º 2)",
+                  "Waltz Op. 39 No. 15 (Vals en La bemol)",
+                  "Variations and Fugue on a Theme by Handel (Variaciones Händel)",
+                  "Piano Concerto No. 1 (Concierto para Piano n.º 1)",
+                  "Hungarian Dance No. 5 (Danza Húngara n.º 5)",
+                  "Wiegenlied (Canción de Cuna)",
+                  "Symphony No. 4 (Sinfonía n.º 4)",
+                  "A German Requiem (Un Réquiem Alemán)",
+                  "Violin Concerto (Concierto para Violín)",
+                  "Clarinet Quintet (Quinteto para Clarinete)",
+                  "Academic Festival Overture (Obertura del Festival Académico)",
+                  "String Sextet No. 1 (Sexteto de Cuerdas n.º 1)",
+                  "Symphony No. 3 (Sinfonía n.º 3)",
+                  "Double Concerto (Doble Concierto)",
+                  "Intermezzi Op. 117",
+                  "Variations on a Theme by Haydn (Variaciones Haydn)",
+                  "Piano Quintet in F minor",
+                  "Tragic Overture (Obertura Trágica)"
+                ]
+              },
+              {
+                id: "tchaikovsky",
+                name: "Piotr I. Tchaikovsky",
+                life: "1840 - 1893",
+                country: "Rusia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/5/52/Tchaikovsky.jpg",
+                style: "Apasionado, melódico, ballet.",
+                bio: "Tchaikovsky es el compositor más popular de Rusia y el maestro supremo de la melodía emotiva. Aunque es más famoso por sus ballets y sinfonías, su contribución al piano es icónica. Su Concierto para Piano No. 1, con sus grandiosos acordes iniciales, es la obra más famosa del género. Su estilo combina la técnica occidental aprendida en el conservatorio con el alma, el color y la melancolía de la canción popular rusa. Su vida estuvo marcada por crisis personales, una homosexualidad reprimida y depresión, lo que se traduce en una música de una intensidad emocional desgarradora y directa.",
+                works: [
+                  "Piano Concerto No. 1 (Concierto para Piano n.º 1)",
+                  "The Seasons: June 'Barcarolle' (Las Estaciones: Junio 'Barcarola')",
+                  "Album for the Young (Álbum para la Juventud)",
+                  "Dumka",
+                  "Grand Sonata in G major (Gran Sonata en Sol mayor)",
+                  "The Nutcracker (El Cascanueces)",
+                  "Swan Lake (El Lago de los Cisnes)",
+                  "Symphony No. 6 'Pathétique' (Sinfonía n.º 6 'Patética')",
+                  "1812 Overture (Obertura 1812)",
+                  "Violin Concerto (Concierto para Violín)",
+                  "Romeo and Juliet Fantasy Overture (Romeo y Julieta)",
+                  "Serenade for Strings (Serenata para Cuerdas)",
+                  "The Sleeping Beauty (La Bella Durmiente)",
+                  "Marche Slave (Marcha Eslava)",
+                  "Sinfonía No. 5",
+                  "Capriccio Italien (Capricho Italiano)",
+                  "Symphony No. 4 (Sinfonía n.º 4)",
+                  "Eugene Onegin",
+                  "Manfred Symphony (Sinfonía Manfredo)",
+                  "Souvenir de Florence"
+                ]
+              },
+              {
+                id: "mendelssohn",
+                name: "Felix Mendelssohn",
+                life: "1809 - 1847",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/8/87/Mendelssohn_Bartholdy.jpg",
+                style: "Brillante, ligero, clásico-romántico.",
+                bio: "Mendelssohn fue el niño prodigio más talentoso después de Mozart. Nacido en una familia intelectual y adinerada, tuvo una educación exquisita. Su música refleja su vida: elegante, equilibrada, brillante y optimista, aunque con momentos de profunda sensibilidad. Fue un pianista virtuoso que creó el género de las 'Canciones sin palabras' (Lieder ohne Worte), piezas líricas para piano solo que imitan la voz humana. Fue fundamental para la historia porque 'rescató' a J.S. Bach del olvido, dirigiendo la Pasión según San Mateo por primera vez en casi un siglo. Su estilo de 'scherzo' (música rápida, ligera y feérica) es su marca registrada.",
+                works: [
+                  "Songs without Words: Spring Song (Canciones sin palabras: Canción de Primavera)",
+                  "Variations Sérieuses (Variaciones Serias)",
+                  "Rondo Capriccioso",
+                  "Piano Concerto No. 1 (Concierto para Piano n.º 1)",
+                  "Piano Trio No. 1 (Trío con piano n.º 1)",
+                  "Violin Concerto (Concierto para Violín)",
+                  "Symphony No. 4 'Italian' (Sinfonía n.º 4 'Italiana')",
+                  "A Midsummer Night's Dream (Sueño de una noche de verano)",
+                  "Hebrides Overture (Las Hébridas)",
+                  "Symphony No. 3 'Scottish' (Sinfonía n.º 3 'Escocesa')",
+                  "String Octet (Octeto de Cuerdas)",
+                  "Elijah (Elías - Oratorio)",
+                  "Symphony No. 5 'Reformation' (Sinfonía n.º 5 'Reforma')",
+                  "String Symphony No. 10 (Sinfonía para cuerdas n.º 10)",
+                  "Paulus",
+                  "Piano Concerto No. 2 (Concierto para Piano n.º 2)",
+                  "Songs without Words: Venetian Gondola Song",
+                  "Capriccio Brillant",
+                  "Piano Sextet",
+                  "Calm Sea and Prosperous Voyage"
+                ]
+              },
+              {
+                id: "wagner",
+                name: "Richard Wagner",
+                life: "1813 - 1883",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Richard_Wagner_1871.jpg",
+                style: "Total, épico, cromático.",
+                bio: "Richard Wagner es una de las figuras más influyentes y polémicas del arte occidental. No escribía óperas, sino 'Dramas Musicales', buscando la 'Obra de Arte Total' donde música, poesía, teatro y escenografía se fundieran. Aunque su instrumento era la orquesta gigante, su influencia armónica transformó la música para piano de todos los que vinieron después. El 'Acorde de Tristán' inició la disolución de la tonalidad clásica. Liszt, su suegro, transcribió fielmente sus óperas para piano, permitiendo que estas masas sonoras gigantescas se escucharan en los salones. Wagner es el maestro del tiempo largo, la melodía infinita y el Leitmotiv.",
+                works: [
+                  "Albumblatt in E major (Hoja de álbum para piano)",
+                  "Isoldes Liebestod (Muerte de Isolda - Transcr. Liszt para Piano)",
+                  "Ride of the Valkyries (La Cabalgata de las Valquirias)",
+                  "Tristan und Isolde: Prelude (Tristán e Isolda: Preludio)",
+                  "Der Ring des Nibelungen (El Anillo del Nibelungo - Ciclo)",
+                  "Tannhäuser Overture (Obertura Tannhäuser)",
+                  "Lohengrin: Bridal Chorus (Marcha Nupcial)",
+                  "Die Meistersinger von Nürnberg (Los Maestros Cantores)",
+                  "Parsifal",
+                  "Der fliegende Holländer (El Holandés Errante)",
+                  "Siegfried Idyll (Idilio de Sigfrido)",
+                  "Götterdämmerung: Siegfried's Funeral March (Marcha fúnebre de Sigfrido)",
+                  "Wesendonck Lieder",
+                  "Entry of the Gods into Valhalla (Entrada de los Dioses al Valhalla)",
+                  "Rienzi Overture",
+                  "Die Walküre (La Valquiria)",
+                  "Siegfried",
+                  "Das Rheingold (El Oro del Rin)",
+                  "Faust Overture",
+                  "American Centennial March"
+                ]
+              }
+            ]
+          },
+          postromantico: {
+            title: "Post-Romántico e Impresionismo",
+            years: "1890 - 1920",
+            description: "A finales del siglo XIX y principios del XX, el lenguaje musical se diversifica y expande. Por un lado, el Post-Romanticismo (Rachmaninoff, Mahler, Strauss) lleva la emoción, la escala orquestal y el virtuosismo técnico a su punto máximo de saturación. Es una música de despedida, nostálgica y colosal. Por otro lado, en Francia surge el Impresionismo (Debussy, Ravel), una revolución silenciosa. Inspirados por la pintura de Monet y la poesía simbolista, estos compositores liberan al piano de su función percusiva. Buscan el color, la atmósfera, la resonancia y la sugerencia. El piano ya no 'narra' historias dramáticas, sino que evoca instantes: el reflejo de la luna en el agua, el sonido de campanas a través de la niebla o pasos en la nieve.",
+            composers: [
+              {
+                id: "rachmaninoff",
+                name: "Sergei Rachmaninoff",
+                life: "1873 - 1943",
+                country: "Rusia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/b/b5/Sergei_Rachmaninoff_cph.3a40628.jpg",
+                style: "Nostálgico, pianístico, oscuro.",
+                bio: "Rachmaninoff fue el último gran romántico. Mientras el mundo avanzaba hacia el modernismo y la disonancia, él se mantuvo fiel a la melodía larga, expresiva y tonal. Fue uno de los pianistas más grandes de la historia, poseedor de unas manos legendarias capaces de abarcar intervalos de una doceava. Su música para piano es el Everest del repertorio romántico tardío: densa, polifónica y técnicamente extrema. Exiliado de Rusia tras la revolución, su obra está impregnada de una profunda nostalgia por su tierra y por el sonido de las campanas de la iglesia ortodoxa rusa, que resuenan constantemente en sus acordes profundos.",
+                works: [
+                  "Piano Concerto No. 2 in C minor (Concierto para Piano n.º 2)",
+                  "Piano Concerto No. 3 in D minor (Concierto para Piano n.º 3)",
+                  "Rhapsody on a Theme of Paganini (Rapsodia sobre un tema de Paganini)",
+                  "Prelude in C-sharp minor Op. 3 No. 2 (Preludio en Do sostenido menor)",
+                  "Prelude in G minor Op. 23 No. 5 (Preludio en Sol menor)",
+                  "Études-Tableaux Op. 39",
+                  "Moment Musical No. 4 in E minor (Momento Musical n.º 4)",
+                  "Piano Sonata No. 2 in B-flat minor (Sonata para Piano n.º 2)",
+                  "Symphony No. 2 (Sinfonía n.º 2)",
+                  "Vocalise",
+                  "Symphonic Dances (Danzas Sinfónicas)",
+                  "The Bells (Las Campanas)",
+                  "Isle of the Dead (La Isla de los Muertos)",
+                  "All-Night Vigil (Vísperas)",
+                  "Trio Élégiaque No. 2 (Trío Elegíaco)",
+                  "Prelude in B minor Op. 32 No. 10",
+                  "Piano Concerto No. 4",
+                  "Corelli Variations (Variaciones Corelli)",
+                  "Suite No. 2 for Two Pianos",
+                  "Polka de W.R."
+                ]
+              },
+              {
+                id: "debussy",
+                name: "Claude Debussy",
+                life: "1862 - 1918",
+                country: "Francia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Claude_Debussy_atelier_Nadar.jpg",
+                style: "Atmosférico, sutil, libre.",
+                bio: "Debussy es el padre de la música moderna. Liberó a la música de la tiranía de las reglas armónicas alemanas, declarando que 'el placer es la única regla'. Transformó el piano en un instrumento de resonancias y colores, difuminando las líneas melódicas con un uso magistral del pedal. Su música no se desarrolla linealmente, sino que flota en el tiempo. Utilizó escalas exóticas (pentatónicas, tonos enteros) y modos antiguos para evocar imágenes y sensaciones: el agua, el viento, la luz de la luna o paisajes lejanos. Su influencia es total en la música de cine y el jazz del siglo XX.",
+                works: [
+                  "Suite bergamasque: Clair de lune (Claro de Luna)",
+                  "Deux arabesques: No. 1 (Arabesco n.º 1)",
+                  "Préludes: La cathédrale engloutie (La Catedral Sumergida)",
+                  "Préludes: La fille aux cheveux de lin (La niña de los cabellos de lino)",
+                  "Images: Reflets dans l'eau (Reflejos en el agua)",
+                  "L'Isle joyeuse (La Isla Alegre)",
+                  "Estampes: Pagodes (Estampas: Pagodas)",
+                  "Children's Corner: Golliwogg's Cakewalk",
+                  "Prélude à l'après-midi d'un faune (Preludio a la siesta de un fauno)",
+                  "La Mer (El Mar)",
+                  "String Quartet (Cuarteto de Cuerdas)",
+                  "Pelléas et Mélisande",
+                  "Nocturnes: Sirènes",
+                  "Violin Sonata (Sonata para Violín)",
+                  "Syrinx (Flauta sola)",
+                  "Pour le piano: Toccata",
+                  "Images for Orchestra: Ibéria",
+                  "Jeux",
+                  "Étude 11: Pour les arpèges composés",
+                  "Petite Suite"
+                ]
+              },
+              {
+                id: "ravel",
+                name: "Maurice Ravel",
+                life: "1875 - 1937",
+                country: "Francia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/27/Maurice_Ravel_1925.jpg",
+                style: "Preciso, relojero, orquestador.",
+                bio: "A menudo emparejado con Debussy, Ravel poseía una estética muy diferente: era un 'relojero suizo', obsesionado con la perfección técnica, la claridad de líneas y la estructura precisa. Su música para piano es de una dificultad cristalina y diabólica; su obra 'Gaspard de la Nuit' fue escrita deliberadamente para ser la pieza más difícil del repertorio. Ravel fue también el mejor orquestador de la historia (su orquestación de 'Cuadros de una Exposición' es legendaria). Fascinado por el jazz, España y los mecanismos, su música es elegante, objetiva y deslumbrante.",
+                works: [
+                  "Gaspard de la Nuit: Ondine",
+                  "Pavane pour une infante défunte (Pavana para una infanta difunta - Piano)",
+                  "Jeux d'eau (Juegos de agua)",
+                  "Piano Concerto in G major (Concierto para Piano en Sol)",
+                  "Piano Concerto for the Left Hand (Concierto para la Mano Izquierda)",
+                  "Le Tombeau de Couperin (La Tumba de Couperin - Piano)",
+                  "Sonatine",
+                  "Boléro",
+                  "Daphnis et Chloé",
+                  "La Valse",
+                  "String Quartet in F major (Cuarteto de Cuerdas)",
+                  "Rapsodie espagnole (Rapsodia Española)",
+                  "Ma Mère l'Oye (Mamá Oca)",
+                  "Tzigane",
+                  "L'enfant et les sortilèges (El niño y los sortilegios)",
+                  "Miroirs: Alborada del gracioso",
+                  "Valses nobles et sentimentales",
+                  "Piano Trio in A minor",
+                  "Menuet antique",
+                  "Sheherazade"
+                ]
+              },
+              {
+                id: "scriabin",
+                name: "Alexander Scriabin",
+                life: "1872 - 1915",
+                country: "Rusia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/23/Alexander_Scriabin.jpg",
+                style: "Místico, extático, visionario.",
+                bio: "Scriabin es una de las figuras más fascinantes y excéntricas. Comenzó componiendo valses y mazurkas al estilo de Chopin, pero su estilo evolucionó hacia un misticismo atonal radical. Creía que la música era una fuerza teúrgica capaz de transformar la realidad y provocar el éxtasis espiritual. Sinestésico (veía colores al escuchar sonidos), desarrolló el 'Acorde Místico' y planeaba una obra final ('Mysterium') que sería tocada en el Himalaya durante 7 días para acabar con el mundo. Sus sonatas para piano son viajes de fuego, luz y trances místicos.",
+                works: [
+                  "Piano Sonata No. 5 (Sonata para Piano n.º 5)",
+                  "Étude Op. 8 No. 12",
+                  "Vers la flamme (Hacia la llama)",
+                  "Piano Sonata No. 9 'Black Mass' (Sonata Misa Negra)",
+                  "The Poem of Ecstasy (El Poema del Éxtasis)",
+                  "Prometheus: The Poem of Fire (Prometeo: El Poema del Fuego)",
+                  "Preludes Op. 11 (Preludios)",
+                  "Piano Sonata No. 4",
+                  "Piano Concerto in F-sharp minor (Concierto para Piano)",
+                  "Étude Op. 42 No. 5",
+                  "Piano Sonata No. 10",
+                  "Fantasy in B minor (Fantasía en Si menor)",
+                  "Mazurkas Op. 3",
+                  "Symphony No. 3 'The Divine Poem' (Sinfonía n.º 3)",
+                  "Reverie",
+                  "Piano Sonata No. 7 'White Mass' (Sonata Misa Blanca)",
+                  "Feuillet d'album",
+                  "Satanic Poem (Poema Satánico)",
+                  "Valse Op. 38",
+                  "Two Poems Op. 32"
+                ]
+              },
+              {
+                id: "mahler",
+                name: "Gustav Mahler",
+                life: "1860 - 1911",
+                country: "Austria",
+                image: "https://upload.wikimedia.org/wikipedia/commons/0/07/Gustav_Mahler_1909.jpg",
+                style: "Colosal, existencial, irónico.",
+                bio: "Mahler es el sinfonista definitivo. Decía que 'una sinfonía debe ser como el mundo: debe contenerlo todo'. Sus obras son colosales en duración y orquestación, mezclando lo sublime religioso con marchas militares vulgares, canciones populares y valses distorsionados. Era un director de orquesta famoso y tiránico, que componía en sus vacaciones de verano. Aunque no escribió para piano solo (era un pensador orquestal puro), su temprano Cuarteto con Piano nos deja ver su capacidad para la música de cámara. Su música es un psicoanálisis sonoro que aborda la vida, la muerte y la resurrección.",
+                works: [
+                  "Piano Quartet in A minor (Cuarteto con Piano en La menor)",
+                  "Symphony No. 5: Adagietto",
+                  "Symphony No. 1 'Titan' (Sinfonía n.º 1 'Titán')",
+                  "Symphony No. 2 'Resurrection' (Sinfonía n.º 2 'Resurrección')",
+                  "Symphony No. 8 'Symphony of a Thousand' (Sinfonía de los Mil)",
+                  "Kindertotenlieder (Canciones a los niños muertos)",
+                  "Das Lied von der Erde (La Canción de la Tierra)",
+                  "Symphony No. 9",
+                  "Lieder eines fahrenden Gesellen (Canciones de un Camarada Errante)",
+                  "Symphony No. 3",
+                  "Rückert-Lieder",
+                  "Sinfonía No. 6 'Tragic' (Trágica)",
+                  "Symphony No. 4",
+                  "Des Knaben Wunderhorn (El cuerno mágico de la juventud)",
+                  "Das klagende Lied",
+                  "Symphony No. 7",
+                  "Symphony No. 10 (Adagio)",
+                  "Blumine",
+                  "Totenfeier",
+                  "Lieder und Gesänge"
+                ]
+              },
+              {
+                id: "strauss",
+                name: "Richard Strauss",
+                life: "1864 - 1949",
+                country: "Alemania",
+                image: "https://upload.wikimedia.org/wikipedia/commons/9/97/Richard_Strauss_1918.jpg",
+                style: "Descriptivo, moderno, audaz.",
+                bio: "Richard Strauss llevó el virtuosismo orquestal a niveles nunca vistos. Maestro del Poema Sinfónico, se jactaba de poder describir musicalmente cualquier objeto, incluso una cuchara. Su carrera tuvo dos fases: el modernista radical que escandalizó al mundo con las disonancias de 'Salomé' y 'Elektra', y el nostálgico que miró hacia el pasado de Mozart en 'El Caballero de la Rosa'. Para el piano, escribió en su juventud obras de gran brillantez como la 'Burleske', una pieza concertante llena de humor y dificultad técnica que demuestra su dominio del instrumento antes de volcarse a la ópera.",
+                works: [
+                  "Burleske for Piano and Orchestra (Burleske para Piano y Orquesta)",
+                  "Piano Sonata Op. 5 (Sonata para Piano)",
+                  "Also sprach Zarathustra (Así habló Zaratustra)",
+                  "Don Juan",
+                  "Eine Alpensinfonie (Sinfonía Alpina)",
+                  "Till Eulenspiegels lustige Streiche (Las travesuras de Till Eulenspiegel)",
+                  "Tod und Verklärung (Muerte y Transfiguración)",
+                  "Der Rosenkavalier (El Caballero de la Rosa)",
+                  "Vier letzte Lieder (Cuatro Últimas Canciones)",
+                  "Salomé: Dance of the Seven Veils (Danza de los 7 velos)",
+                  "Elektra",
+                  "Ein Heldenleben (Vida de Héroe)",
+                  "Don Quixote (Don Quijote)",
+                  "Metamorphosen (Metamorfosis)",
+                  "Oboe Concerto (Concierto para Oboe)",
+                  "Symphonia Domestica (Sinfonía Doméstica)",
+                  "Horn Concerto No. 1 (Concierto para Corno)",
+                  "Ariadne auf Naxos",
+                  "Die Frau ohne Schatten (La mujer sin sombra)",
+                  "Stimmungsbilder (Imágenes de estados de ánimo - Piano)"
+                ]
+              },
+              {
+                id: "puccini",
+                name: "Giacomo Puccini",
+                life: "1858 - 1924",
+                country: "Italia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/8/8a/Giacomo_Puccini.jpg",
+                style: "Teatral, emotivo, verista.",
+                bio: "El sucesor de Verdi y rey de la ópera realista (Verismo). Puccini tenía un instinto teatral infalible y una capacidad única para la melodía que toca el corazón. Sus óperas se centran en emociones humanas universales y a menudo presentan heroínas trágicas. Aunque usaba el piano para componer, publicó muy poca música para él. Sin embargo, sus piezas de piano son curiosidades encantadoras, a menudo melancólicas y de salón, que muestran el germen de sus grandes arias. Su lenguaje armónico era sofisticado y moderno, influyendo incluso en compositores como Stravinsky.",
+                works: [
+                  "Foglio d'album (Hoja de álbum - Piano)",
+                  "Piccolo Valzer (Pequeño Vals - Piano)",
+                  "Turandot: Nessun Dorma",
+                  "Madama Butterfly: Un bel dì, vedremo",
+                  "Gianni Schicchi: O mio babbino caro",
+                  "Tosca: E lucevan le stelle",
+                  "La Bohème: Che gelida manina",
+                  "La Bohème: Quando me'n vo' (Vals de Musetta)",
+                  "Tosca: Te Deum",
+                  "Manon Lescaut: Intermezzo",
+                  "Suor Angelica: Senza Mamma",
+                  "La Rondine: Chi il bel sogno di Doretta",
+                  "Tosca: Vissi d'arte",
+                  "La Bohème: Si, mi chiamano Mimì",
+                  "Crisantemi (Cuarteto)",
+                  "Messa di Gloria",
+                  "La Fanciulla del West: Ch'ella mi creda",
+                  "Il Tabarro",
+                  "Le Villi",
+                  "Scossa elettrica (Marcha)"
+                ]
+              },
+              {
+                id: "sibelius",
+                name: "Jean Sibelius",
+                life: "1865 - 1957",
+                country: "Finlandia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/1/14/Jean_Sibelius_1913.jpg",
+                style: "Nórdico, frío, orgánico.",
+                bio: "Sibelius es la voz musical de Finlandia y sus paisajes de hielo, bosques y lagos. Héroe nacional, su música ayudó a forjar la identidad finlandesa frente a la opresión rusa. Su estilo es único: orgánico, frío y poderoso, donde los temas musicales crecen gradualmente como plantas desde células pequeñas. Escribió una cantidad sorprendente de música para piano, a menudo miniaturas llamadas 'Árboles' o 'Flores', que son piezas de carácter íntimo, evocadoras y accesibles, muy diferentes a la monumentalidad de sus sinfonías. Pasó los últimos 30 años de su vida en el 'Silencio de Järvenpää', sin publicar nada más.",
+                works: [
+                  "The Spruce Op. 75 No. 5 (El Abeto - Piano)",
+                  "Romance in D-flat major Op. 24 No. 9 (Romance en Re bemol - Piano)",
+                  "Finlandia Op. 26",
+                  "Violin Concerto in D minor (Concierto para Violín)",
+                  "Symphony No. 2 (Sinfonía n.º 2)",
+                  "Valse Triste",
+                  "The Swan of Tuonela (El Cisne de Tuonela)",
+                  "Symphony No. 5 (Sinfonía n.º 5)",
+                  "Symphony No. 7 (Sinfonía n.º 7)",
+                  "Karelia Suite",
+                  "Tapiola",
+                  "En Saga",
+                  "Lemminkäinen Suite",
+                  "Symphony No. 1 (Sinfonía n.º 1)",
+                  "Andante Festivo",
+                  "Pelléas et Mélisande",
+                  "Luonnotar",
+                  "Kyllikki (Piezas líricas para piano)",
+                  "Impromptu Op. 5",
+                  "Sonatina in F-sharp minor"
+                ]
+              }
+            ]
+          },
+          modernismo: {
+            title: "Siglo XX y Modernismo",
+            years: "1900 - 2000",
+            description: "El Siglo XX rompe todas las reglas. Tras el colapso del romanticismo y los horrores de las Guerras Mundiales, la música busca nuevas verdades. El piano, el instrumento romántico por excelencia, se transforma radicalmente: se vuelve percusivo, rítmico, frío o matemático. Bartók y Prokofiev lo tratan como un tambor melódico; Schoenberg rompe la tonalidad creando música atonal y dodecafónica; Gershwin lo fusiona con el ritmo del Jazz urbano. Es una era de diversidad extrema donde conviven el neoclasicismo, el folclore imaginario, el minimalismo y la vanguardia experimental. La 'belleza' tradicional deja de ser el único objetivo; la música ahora busca expresar la ansiedad, la velocidad, la ironía y la complejidad de la vida moderna.",
+            composers: [
+              {
+                id: "prokofiev",
+                name: "Sergei Prokofiev",
+                life: "1891 - 1953",
+                country: "Rusia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/d/d1/Sergei_Prokofiev_02.jpg",
+                style: "Percusivo, sarcástico, lírico.",
+                bio: "Prokofiev fue un pianista virtuoso que escandalizó a sus profesores por su estilo percusivo y 'de acero'. Su música es una mezcla única de ritmos motores agresivos, una ironía mordaz y melodías de un lirismo infinito. Sus 'Sonatas de Guerra' para piano (6, 7 y 8), escritas durante la Segunda Guerra Mundial, son cumbres del repertorio del siglo XX, exigiendo una resistencia física y emocional extrema. Regresó voluntariamente a la Unión Soviética, donde tuvo que equilibrar su genio innovador con las restricciones artísticas del régimen estalinista, creando obras maestras populares como 'Pedro y el Lobo' y 'Romeo y Julieta'.",
+                works: [
+                  "Piano Concerto No. 3 in C major (Concierto para Piano n.º 3)",
+                  "Piano Sonata No. 7 'Stalingrad' (Sonata para Piano n.º 7)",
+                  "Toccata Op. 11",
+                  "Visions Fugitives (Visiones Fugitivas)",
+                  "Romeo and Juliet: Dance of the Knights (Danza de los Caballeros - Arr. Piano)",
+                  "Peter and the Wolf (Pedro y el Lobo)",
+                  "Symphony No. 1 'Classical' (Sinfonía Clásica)",
+                  "Lieutenant Kijé Suite (Teniente Kijé)",
+                  "Symphony No. 5 (Sinfonía n.º 5)",
+                  "Alexander Nevsky",
+                  "The Love for Three Oranges (El amor de las tres naranjas - Marcha)",
+                  "Symphony-Concerto for Cello",
+                  "Violin Concerto No. 1",
+                  "Cinderella (Cenicienta)",
+                  "Suggestion Diabolique (Sujeción Diabólica)",
+                  "Piano Sonata No. 6",
+                  "Piano Sonata No. 8",
+                  "Sarcasms (Sarcasmos)",
+                  "Piano Concerto No. 2",
+                  "Symphony No. 7"
+                ]
+              },
+              {
+                id: "bartok",
+                name: "Béla Bartók",
+                life: "1881 - 1945",
+                country: "Hungría",
+                image: "https://upload.wikimedia.org/wikipedia/commons/8/8e/B%C3%A9la_Bart%C3%B3k_04.jpg",
+                style: "Folclórico, percusivo, matemático.",
+                bio: "Bartók revolucionó el piano al tratarlo explícitamente como un instrumento de percusión. Fue uno de los primeros etnomusicólogos, viajando con un fonógrafo para grabar la música real de los campesinos húngaros y rumanos. Descubrió que el verdadero folclore era salvaje, asimétrico y crudo, nada que ver con la música gitana de salón. Integró estos ritmos 'bárbaros' en la música culta, utilizando estructuras matemáticas perfectas (proporción áurea). Su 'Allegro Barbaro' y su colección didáctica 'Mikrokosmos' son esenciales para entender el piano moderno. Murió pobre en Nueva York, dejando un legado de integridad artística inquebrantable.",
+                works: [
+                  "Allegro Barbaro",
+                  "Piano Concerto No. 3 (Concierto para Piano n.º 3)",
+                  "Mikrokosmos: Six Dances in Bulgarian Rhythm (Seis Danzas en Ritmo Búlgaro)",
+                  "Piano Sonata (Sonata para Piano 1926)",
+                  "Romanian Folk Dances (Danzas Rumanas - Piano)",
+                  "Concerto for Orchestra (Concierto para Orquesta)",
+                  "Music for Strings, Percussion and Celesta (Música para Cuerdas, Percusión y Celesta)",
+                  "The Miraculous Mandarin (El Mandarín Milagroso)",
+                  "Bluebeard's Castle (El Castillo de Barbazul)",
+                  "String Quartets Nos. 1-6 (Cuartetos de Cuerda)",
+                  "Violin Concerto No. 2 (Concierto para Violín n.º 2)",
+                  "Divertimento for Strings",
+                  "Sonata for Two Pianos and Percussion (Sonata para dos pianos y percusión)",
+                  "Cantata Profana",
+                  "Dance Suite (Suite de Danzas)",
+                  "Out of Doors (Al aire libre - Suite)",
+                  "Sonatina",
+                  "Piano Concerto No. 2",
+                  "Piano Concerto No. 1",
+                  "For Children (Para Niños)"
+                ]
+              },
+              {
+                id: "gershwin",
+                name: "George Gershwin",
+                life: "1898 - 1937",
+                country: "EEUU",
+                image: "https://upload.wikimedia.org/wikipedia/commons/b/bd/George_Gershwin_1937.jpg",
+                style: "Jazzy, urbano, americano.",
+                bio: "George Gershwin derribó las barreras entre la música clásica y la popular. Comenzó como un 'song-plugger' en Tin Pan Alley, escribiendo éxitos para Broadway, pero su ambición lo llevó a la sala de conciertos. Fusionó la armonía y el ritmo del Jazz y el Blues afroamericano con la forma sinfónica europea. Su piano es sincopado, urbano y lleno de vitalidad neoyorquina. 'Rhapsody in Blue' definió el sonido de América. Murió trágicamente joven de un tumor cerebral. Cuando pidió clases a Ravel y Stravinsky para 'aprender a componer', ellos lo rechazaron diciendo que no querían arruinar su genio melódico natural.",
+                works: [
+                  "Rhapsody in Blue (Rapsodia en Blue - Piano y Orquesta)",
+                  "Three Preludes for Piano (Tres Preludios para Piano)",
+                  "Piano Concerto in F (Concierto para Piano en Fa)",
+                  "I Got Rhythm Variations (Variaciones sobre I Got Rhythm)",
+                  "The Man I Love (Arr. Piano del compositor)",
+                  "An American in Paris (Un Americano en París)",
+                  "Porgy and Bess: Summertime",
+                  "Cuban Overture (Obertura Cubana)",
+                  "Lullaby for String Quartet (Nana)",
+                  "Second Rhapsody (Segunda Rapsodia)",
+                  "Girl Crazy Overture",
+                  "Blue Monday",
+                  "Promenade (Walking the Dog)",
+                  "Strike Up the Band",
+                  "Catfish Row Suite",
+                  "Embraceable You (Arr. Piano)",
+                  "Swanee",
+                  "Someone to Watch Over Me",
+                  "Fascinating Rhythm",
+                  "Prelude (Novelette in Fourths)"
+                ]
+              },
+              {
+                id: "stravinsky",
+                name: "Igor Stravinsky",
+                life: "1882 - 1971",
+                country: "Rusia/EEUU",
+                image: "https://upload.wikimedia.org/wikipedia/commons/3/33/Igor_Stravinsky_LOC_32392.jpg",
+                style: "Rítmico, camaleónico, primitivo.",
+                bio: "Stravinsky es el Picasso de la música: dominó y cambió cada estilo que tocó. Saltó a la fama mundial con el ballet 'La Consagración de la Primavera', cuyo ritmo primitivo y disonante causó disturbios en París en 1913. Para el piano, escribió obras que evitan el sentimentalismo romántico, buscando un sonido seco, preciso y objetivo. Sus 'Tres movimientos de Petrushka' son una prueba de fuego para cualquier pianista virtuoso, diseñados para hacer que el piano suene tan colorido y percusivo como una orquesta completa. Pasó por etapas nacionalistas, neoclásicas y seriales, siempre manteniendo su identidad rítmica única.",
+                works: [
+                  "Three Movements from Petrushka (Tres movimientos de Petrushka - Piano)",
+                  "Piano-Rag-Music",
+                  "Le Sacre du printemps (La Consagración de la Primavera)",
+                  "L'Oiseau de feu (El Pájaro de Fuego)",
+                  "Symphony of Psalms (Sinfonía de los Salmos)",
+                  "Pulcinella",
+                  "L'Histoire du soldat (La Historia del Soldado)",
+                  "Symphony in C (Sinfonía en Do)",
+                  "Dumbarton Oaks Concerto",
+                  "Oedipus Rex (Edipo Rey)",
+                  "The Rake's Progress (El Progreso del Libertino)",
+                  "Symphony in Three Movements (Sinfonía en Tres Movimientos)",
+                  "Ebony Concerto (Concierto de Ébano)",
+                  "Apollon musagète",
+                  "Agon",
+                  "Jeu de cartes (Juego de Cartas)",
+                  "Concerto for Piano and Wind Instruments (Concierto para Piano y Vientos)",
+                  "Capriccio for Piano and Orchestra",
+                  "Serenade in A (Piano)",
+                  "Les Noces (Las Bodas)"
+                ]
+              },
+              {
+                id: "shostakovich",
+                name: "Dmitri Shostakovich",
+                life: "1906 - 1975",
+                country: "URSS",
+                image: "https://upload.wikimedia.org/wikipedia/commons/2/21/Dmitri_Shostakovich_1925.jpg",
+                style: "Trágico, grotesco, angustiante.",
+                bio: "Shostakovich compuso bajo la sombra del terror de Stalin. Su música es un documento de sufrimiento, resistencia e ironía amarga. Vivía con la maleta hecha esperando ser arrestado por la noche. Su estilo pianístico es transparente pero acerado, a menudo grotesco o profundamente trágico. Escribió 24 Preludios y Fugas como homenaje a Bach, pero con un lenguaje armónico moderno y torturado. Su Concierto para Piano No. 2, escrito para el cumpleaños de su hijo, es una excepción luminosa y juguetona en una obra marcada por la tragedia.",
+                works: [
+                  "24 Preludes and Fugues Op. 87 (24 Preludios y Fugas)",
+                  "Piano Concerto No. 2 in F major (Concierto para Piano n.º 2)",
+                  "Piano Concerto No. 1 in C minor (Concierto para Piano n.º 1 con trompeta)",
+                  "Waltz No. 2 from Jazz Suite (Vals n.º 2)",
+                  "Symphony No. 5 (Sinfonía n.º 5)",
+                  "Symphony No. 7 'Leningrad' (Sinfonía n.º 7 'Leningrado')",
+                  "Cello Concerto No. 1 (Concierto para Cello n.º 1)",
+                  "String Quartet No. 8 (Cuarteto de Cuerdas n.º 8)",
+                  "Symphony No. 10 (Sinfonía n.º 10)",
+                  "The Golden Age: Polka (La Edad de Oro: Polka)",
+                  "Symphony No. 11 'The Year 1905' (Sinfonía n.º 11)",
+                  "Violin Concerto No. 1 (Concierto para Violín n.º 1)",
+                  "Lady Macbeth of the Mtsensk District (Lady Macbeth)",
+                  "Piano Trio No. 2 (Trío con Piano n.º 2)",
+                  "The Nose (La Nariz)",
+                  "Symphony No. 15",
+                  "Tahiti Trot (Tea for Two)",
+                  "Viola Sonata",
+                  "Cello Sonata",
+                  "Three Fantastic Dances (Tres Danzas Fantásticas)"
+                ]
+              },
+              {
+                id: "schoenberg",
+                name: "Arnold Schoenberg",
+                life: "1874 - 1951",
+                country: "Austria",
+                image: "https://upload.wikimedia.org/wikipedia/commons/7/7b/Arnold_Schoenberg_la_1948.jpg",
+                style: "Atonal, expresionista, dodecafónico.",
+                bio: "Schoenberg es la figura que dividió la música en dos. Comenzó escribiendo música romántica tardía (como 'Noche Transfigurada'), pero sintió que la tonalidad se había agotado. Dio el salto al vacío hacia la Atonalidad (música sin clave) y luego inventó el Dodecafonismo (un sistema democrático para las 12 notas). Sus piezas para piano son el laboratorio de estas ideas: breves, intensas, expresionistas y depuradas de todo adorno. Aunque su música suena difícil, él se veía a sí mismo como el heredero natural de Bach, Beethoven y Brahms.",
+                works: [
+                  "Drei Klavierstücke Op. 11 (Tres Piezas para Piano)",
+                  "Sechs kleine Klavierstücke Op. 19 (Seis Pequeñas Piezas para Piano)",
+                  "Suite für Klavier Op. 25 (Suite para Piano)",
+                  "Piano Concerto (Concierto para Piano)",
+                  "Verklärte Nacht (Noche Transfigurada)",
+                  "Pierrot Lunaire",
+                  "Five Orchestral Pieces (Cinco Piezas Orquestales)",
+                  "Variations for Orchestra (Variaciones para Orquesta)",
+                  "A Survivor from Warsaw (Un Sobreviviente de Varsovia)",
+                  "Gurre-Lieder",
+                  "Chamber Symphony No. 1 (Sinfonía de Cámara n.º 1)",
+                  "Moses und Aron (Moisés y Aarón)",
+                  "Pelleas und Melisande",
+                  "Erwartung (La Espera)",
+                  "String Quartet No. 2 (Cuarteto de Cuerdas n.º 2)",
+                  "Ode to Napoleon Buonaparte (Oda a Napoleón)",
+                  "The Book of the Hanging Gardens (El Libro de los Jardines Colgantes)",
+                  "Fünf Klavierstücke Op. 23",
+                  "Klavierstück Op. 33a",
+                  "Fantasy for Violin and Piano"
+                ]
+              },
+              {
+                id: "satie",
+                name: "Erik Satie",
+                life: "1866 - 1925",
+                country: "Francia",
+                image: "https://upload.wikimedia.org/wikipedia/commons/ec/Erik_Satie.jpg",
+                style: "Minimalista, excéntrico, atmosférico.",
+                bio: "Erik Satie fue el anti-héroe de la música. Odiaba el romanticismo excesivo y la complejidad wagneriana. Su respuesta fue una música desnuda, simple, estática y repetitiva, anticipando el minimalismo y la música ambient por 50 años. Sus 'Gymnopédies' son famosas por su calma hipnótica. Satie era un excéntrico profesional: coleccionaba paraguas, fundó su propia religión y ponía títulos absurdos a sus obras ('Tres piezas en forma de pera'). Influenció profundamente a Debussy, Ravel y más tarde a John Cage.",
+                works: [
+                  "Gymnopédie No. 1",
+                  "Gnossienne No. 1",
+                  "Sonatine Bureaucratique (Sonatina Burocrática)",
+                  "Vexations (Vejaciones)",
+                  "Parade (Ballet Realista)",
+                  "Socrate",
+                  "Embryons desséchés (Embriones disecados)",
+                  "Trois Morceaux en forme de poire (Tres piezas en forma de pera)",
+                  "Je te veux (Te quiero - Vals)",
+                  "Croquis et Agaceries d'un Gros Bonhomme en Bois",
+                  "Avant-dernières pensées (Penúltimos pensamientos)",
+                  "Véritables préludes flasques (Verdaderos preludios blandos)",
+                  "Sports et divertissements (Deportes y diversiones)",
+                  "Nocturnes",
+                  "Relâche (Ballet)",
+                  "Sarabandes",
+                  "Pièces froides (Piezas frías)",
+                  "La Belle Excentrique",
+                  "Cinéma",
+                  "Jack in the Box"
+                ]
+              },
+              {
+                id: "copland",
+                name: "Aaron Copland",
+                life: "1900 - 1990",
+                country: "EEUU",
+                image: "https://upload.wikimedia.org/wikipedia/commons/b/b3/Aaron_Copland_1970.jpg",
+                style: "Abierto, americano, pastoral.",
+                bio: "Aaron Copland definió cómo 'suena' América. Creó un estilo musical que evoca los grandes espacios abiertos, las praderas y el espíritu pionero, utilizando armonías abiertas (cuartas y quintas) y melodías folclóricas. Sus obras populares de ballet ('Rodeo', 'Appalachian Spring') son icónicas. Sin embargo, su música para piano muestra su lado más serio y modernista. Sus 'Variaciones para Piano' son una obra maestra de construcción austera y percusiva. Fue un incansable educador y defensor de la música contemporánea, conocido como el 'Decano de los compositores americanos'.",
+                works: [
+                  "Piano Variations (Variaciones para Piano)",
+                  "The Cat and the Mouse (El Gato y el Ratón)",
+                  "Four Piano Blues (Cuatro Blues para Piano)",
+                  "Piano Concerto (Concierto para Piano)",
+                  "Appalachian Spring (Primavera en los Apalaches)",
+                  "Fanfare for the Common Man (Fanfarria para el Hombre Común)",
+                  "Rodeo: Hoedown",
+                  "Billy the Kid",
+                  "El Salón México",
+                  "Clarinet Concerto (Concierto para Clarinete)",
+                  "Symphony No. 3 (Sinfonía n.º 3)",
+                  "Lincoln Portrait (Retrato de Lincoln)",
+                  "Quiet City (Ciudad Tranquila)",
+                  "Old American Songs (Viejas Canciones Americanas)",
+                  "Danzón Cubano",
+                  "The Red Pony (El Poni Rojo)",
+                  "Organ Symphony (Sinfonía para Órgano)",
+                  "Twelve Poems of Emily Dickinson",
+                  "Piano Sonata",
+                  "Dance Symphony"
+                ]
+              }
+            ]
+          }
+        };
+
+        // --- COMPONENTS ---
+        
+        const YoutubeLink = ({ query }) => {
+          const handleSearch = (e) => {
+            e.stopPropagation();
+            // Buscar SOLO el nombre de la obra + compositor (sin palabras extra como 'best recording')
+            // Query ya viene como "Compositor Obra (Traducción)"
+            // Enviamos eso directo a YouTube, que maneja bien el mix de idiomas.
+            const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+            window.open(url, '_blank');
+          };
+
+          return (
+            <button 
+              onClick={handleSearch}
+              className="flex items-center gap-2 px-3 py-2 text-[10px] md:text-xs font-bold uppercase tracking-wider text-amber-500 bg-amber-950/40 border border-amber-900/40 rounded-lg active:bg-amber-600 active:text-black hover:bg-amber-500 hover:text-black transition-all cursor-pointer shrink-0"
+            >
+              <Icons.Play size={12} />
+              Oír
+            </button>
+          );
+        };
+
+        const ComposerDetail = ({ composer, onBack }) => {
+          const [activeTab, setActiveTab] = useState('bio');
+
+          return (
+            <div className="h-full flex flex-col bg-[#050505] animate-fadeIn">
+              {/* Header Híbrido */}
+              <div className="relative shrink-0 transition-all duration-500 ease-in-out md:h-[40vh]">
+                <div className="h-48 md:h-full overflow-hidden relative group">
+                    <img 
+                        src={composer.image} 
+                        className="w-full h-full object-cover blur-sm opacity-40 md:opacity-30 md:group-hover:opacity-20 transition-all duration-700" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#050505] to-transparent" />
+                </div>
+                
+                <div className="absolute inset-0 p-4 md:p-8 flex flex-col justify-end max-w-7xl mx-auto w-full">
+                    <button 
+                      onClick={onBack}
+                      className="absolute top-4 left-4 p-2 bg-black/40 backdrop-blur-md rounded-full text-white border border-white/10 active:scale-95 hover:bg-amber-500 hover:text-black transition-all"
+                    >
+                      <Icons.ArrowLeft size={24} />
+                    </button>
+                    
+                    <div className="flex items-end gap-4 md:gap-8">
+                        <img 
+                            src={composer.image} 
+                            className="w-24 h-24 md:w-48 md:h-48 rounded-lg border-2 border-amber-500/50 shadow-2xl object-cover bg-zinc-800 shrink-0"
+                        />
+                        <div className="mb-1 md:mb-4">
+                            <h2 className="text-3xl md:text-6xl font-serif text-white leading-none mb-1 md:mb-4 drop-shadow-md">{composer.name}</h2>
+                            <div className="flex flex-wrap items-center gap-3 text-xs md:text-base font-mono">
+                                <span className="text-amber-500">{composer.life}</span>
+                                <span className="w-1 h-1 bg-slate-500 rounded-full"></span>
+                                <span className="text-slate-300">{composer.country}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+              </div>
+
+              {/* Tabs Sticky */}
+              <div className="flex border-b border-white/10 bg-[#050505]/95 backdrop-blur z-10 sticky top-0">
+                <div className="flex w-full max-w-7xl mx-auto">
+                    <button
+                      onClick={() => setActiveTab('bio')}
+                      className={`flex-1 py-4 text-xs md:text-sm font-bold tracking-[0.2em] text-center relative transition-colors ${activeTab === 'bio' ? 'text-amber-500' : 'text-slate-500 hover:text-slate-300'}`}
+                    >
+                      BIOGRAFÍA
+                      {activeTab === 'bio' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-amber-500 shadow-[0_-2px_10px_rgba(245,158,11,0.5)]" />}
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('works')}
+                      className={`flex-1 py-4 text-xs md:text-sm font-bold tracking-[0.2em] text-center relative transition-colors ${activeTab === 'works' ? 'text-amber-500' : 'text-slate-500 hover:text-slate-300'}`}
+                    >
+                      OBRAS ({composer.works.length})
+                      {activeTab === 'works' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-amber-500 shadow-[0_-2px_10px_rgba(245,158,11,0.5)]" />}
+                    </button>
+                </div>
+              </div>
+
+              {/* Contenido Scrollable */}
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-12 pb-20">
+                <div className="max-w-4xl mx-auto">
+                    {activeTab === 'bio' ? (
+                      <div className="space-y-8 animate-slideUp">
+                        <div className="bg-gradient-to-r from-amber-950/20 to-transparent p-6 rounded-l border-l-4 border-amber-500">
+                            <h4 className="text-amber-500 text-xs font-bold uppercase tracking-widest mb-2">Estilo Musical</h4>
+                            <p className="text-white text-lg md:text-xl font-serif italic">"{composer.style}"</p>
+                        </div>
+                        <div className="prose prose-invert prose-lg max-w-none">
+                            <p className="text-slate-300 text-base md:text-xl leading-relaxed md:leading-loose text-justify whitespace-pre-line">
+                                {composer.bio}
+                            </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 animate-slideUp">
+                        {composer.works.map((work, idx) => (
+                            <div key={idx} className="group flex items-center justify-between p-4 bg-white/5 hover:bg-white/10 rounded-xl border border-white/5 hover:border-amber-500/30 transition-all duration-300">
+                                <div className="flex items-center gap-4 min-w-0">
+                                    <span className="text-amber-500/30 group-hover:text-amber-500 font-serif text-2xl font-bold w-8 shrink-0">{String(idx + 1).padStart(2, '0')}</span>
+                                    <span className="text-sm md:text-base text-slate-200 font-medium group-hover:text-white transition-colors truncate pr-2">{work}</span>
+                                </div>
+                                <YoutubeLink query={`${composer.name} ${work}`} />
+                            </div>
+                        ))}
+                      </div>
+                    )}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const App = () => {
+          const [activePeriod, setActivePeriod] = useState('clasico');
+          const [selectedComposer, setSelectedComposer] = useState(null);
+          const [menuOpen, setMenuOpen] = useState(false);
+
+          return (
+            <div className="h-full flex flex-col md:flex-row bg-[#050505]">
+              
+              {/* Sidebar */}
+              <div className={`
+                fixed inset-y-0 left-0 z-50 w-72 bg-[#0a0a0a] border-r border-white/10 transform transition-transform duration-300 ease-out shadow-2xl flex flex-col
+                ${menuOpen ? 'translate-x-0' : '-translate-x-full'}
+                md:translate-x-0 md:relative md:w-80 lg:w-96
+              `}>
+                <div className="p-6 md:p-8">
+                    <div className="flex justify-between items-center mb-8">
+                        <div>
+                            <div className="flex items-center gap-2 text-amber-500 mb-1">
+                                <Icons.Headphones size={16} />
+                                <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Atlas Musical</span>
+                            </div>
+                            <h1 className="text-2xl font-serif text-white">Historia <span className="text-slate-600">Viva</span></h1>
+                        </div>
+                        <button onClick={() => setMenuOpen(false)} className="md:hidden text-slate-400 p-2 hover:text-white">
+                            <Icons.X size={24} />
+                        </button>
+                    </div>
+                    
+                    <div className="space-y-1">
+                        <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest px-2 mb-4">Línea de Tiempo</p>
+                        {Object.entries(catalogData).map(([key, data]) => (
+                            <button
+                                key={key}
+                                onClick={() => {
+                                    setActivePeriod(key);
+                                    setSelectedComposer(null);
+                                    setMenuOpen(false);
+                                }}
+                                className={`w-full text-left p-4 rounded-xl transition-all duration-300 group relative overflow-hidden ${activePeriod === key ? 'bg-amber-900/20 text-amber-100 border border-amber-500/20' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'}`}
+                            >
+                                {activePeriod === key && <div className="absolute left-0 top-0 bottom-0 w-1 bg-amber-500" />}
+                                <span className="block font-serif text-lg relative z-10">{data.title}</span>
+                                <span className="text-[10px] uppercase tracking-wider opacity-60 relative z-10">{data.years}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                
+                <div className="mt-auto p-6 border-t border-white/5 text-center">
+                    <p className="text-[10px] text-slate-600">Edición Extendida v7.0</p>
+                </div>
+              </div>
+
+              {/* Overlay */}
+              {menuOpen && (
+                <div 
+                    className="fixed inset-0 bg-black/80 z-40 md:hidden backdrop-blur-sm transition-opacity"
+                    onClick={() => setMenuOpen(false)}
+                />
+              )}
+
+              {/* Main Area */}
+              <div className="flex-1 h-full flex flex-col relative overflow-hidden bg-[#050505]">
+                
+                {selectedComposer ? (
+                    <ComposerDetail 
+                        composer={selectedComposer} 
+                        onBack={() => setSelectedComposer(null)} 
+                    />
+                ) : (
+                    <>
+                        {/* Header Móvil */}
+                        <div className="md:hidden p-4 flex items-center justify-between border-b border-white/10 bg-[#0a0a0a] z-10">
+                            <button onClick={() => setMenuOpen(true)} className="text-slate-300 p-2 -ml-2">
+                                <Icons.Menu size={24} />
+                            </button>
+                            <span className="font-serif text-white text-lg">{catalogData[activePeriod].title}</span>
+                            <div className="w-8"></div>
+                        </div>
+
+                        {/* Content */}
+                        <div className="flex-1 overflow-y-auto custom-scrollbar relative">
+                            <div className="absolute top-0 left-0 right-0 h-[50vh] bg-gradient-to-b from-amber-900/10 to-transparent pointer-events-none" />
+
+                            <div className="p-6 md:p-16 max-w-[1800px] mx-auto relative z-10 pb-20">
+                                <div className="mb-12 md:mb-16 animate-fadeIn">
+                                    <span className="inline-block px-3 py-1 mb-4 rounded border border-amber-500/30 text-amber-500 text-[10px] md:text-xs font-mono uppercase tracking-widest bg-amber-500/10 backdrop-blur-sm">
+                                        Explorando: {catalogData[activePeriod].years}
+                                    </span>
+                                    <h2 className="text-5xl md:text-7xl lg:text-8xl font-serif text-white mb-6 md:mb-8 tracking-tight drop-shadow-2xl">
+                                        {catalogData[activePeriod].title}
+                                    </h2>
+                                    <div className="h-1 w-24 bg-amber-500 mb-8 shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
+                                    <p className="text-base md:text-xl lg:text-2xl text-slate-400 leading-relaxed max-w-4xl font-light text-justify">
+                                        {catalogData[activePeriod].description}
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <div className="flex items-center justify-between mb-8 border-b border-white/5 pb-4">
+                                        <h3 className="flex items-center gap-3 text-xs md:text-sm font-bold text-slate-200 uppercase tracking-widest">
+                                            <Icons.User size={16} className="text-amber-500" /> Maestros del Periodo
+                                        </h3>
+                                        <span className="hidden md:inline text-[10px] text-slate-600 font-mono">SCROLL PARA DESCUBRIR</span>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-8 animate-slideUp">
+                                        {catalogData[activePeriod].composers.map((composer) => (
+                                            <div 
+                                                key={composer.id}
+                                                onClick={() => setSelectedComposer(composer)}
+                                                className="group bg-white/5 rounded-xl overflow-hidden border border-white/5 hover:border-amber-500/50 cursor-pointer active:scale-95 transition-all duration-300 relative shadow-lg hover:shadow-amber-900/20"
+                                            >
+                                                <div className="aspect-[3/4] relative overflow-hidden">
+                                                    <div className="absolute inset-0 bg-slate-800 animate-pulse" />
+                                                    <img 
+                                                        src={composer.image} 
+                                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:grayscale-0 grayscale md:grayscale"
+                                                        loading="lazy"
+                                                        onError={(e) => { e.target.src = 'https://upload.wikimedia.org/wikipedia/commons/a/ac/No_image_available.svg'; }}
+                                                    />
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80 group-hover:opacity-60 transition-opacity" />
+                                                    
+                                                    <div className="absolute bottom-0 left-0 w-full p-4 transform translate-y-2 group-hover:translate-y-0 transition-transform">
+                                                        <h3 className="text-white font-serif text-lg md:text-xl leading-tight mb-1 group-hover:text-amber-400 transition-colors">{composer.name}</h3>
+                                                        <p className="text-amber-500 text-[10px] uppercase tracking-wider font-bold">{composer.country}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </>
+                )}
+              </div>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
